@@ -72,9 +72,14 @@ jobs:
           path: dist/StudyPro-v1.0.0-debug.apk
           retention-days: 90
 
-      - name: Attach APK to GitHub Release (tags & main only)
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+      - name: Attach APK to GitHub Release
+        # Tags → real release; main → rolling 'apk-latest' prerelease;
+        # this working branch → rolling 'apk-latest' prerelease (stable download URL)
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/arena/e3b78fb5-studypro'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'apk-latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('StudyPro {0}', github.ref_name) || 'StudyPro — Latest APK (rolling build)' }}
           files: dist/StudyPro-v1.0.0-debug.apk
+          prerelease: ${{ !startsWith(github.ref, 'refs/tags/') }}
           generate_release_notes: true
