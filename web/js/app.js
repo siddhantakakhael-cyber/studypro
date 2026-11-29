@@ -394,11 +394,11 @@ function addChatMsg(role, html) {
 function renderAIStatus() {
   const live = aiIsLive();
   const el = $('#aiStatus');
-  el.textContent = live ? 'LIVE AI CONNECTED' : 'OFFLINE MODE';
+  el.textContent = live ? 'OPENROUTER LIVE' : 'OFFLINE TUTOR';
   el.classList.toggle('live', live);
   $('#aiModeHint').textContent = live
-    ? `Live AI · model ${store.state.endpoints.aiModel || 'gpt-4o-mini'} · answers stream from your configured endpoint`
-    : 'Offline tutor — add an API key in Profile → API Settings for live AI answers';
+    ? `OpenRouter live · model ${store.state.endpoints.aiModel || 'meta-llama/llama-3.3-70b-instruct:free'} · answers come from your OpenRouter key`
+    : 'Offline tutor — add your OpenRouter key in Profile → API Settings for live answers (free models available)';
 }
 
 async function sendChat(text) {
@@ -488,7 +488,6 @@ function renderProfile() {
   $('#targetDate').value = p.targetDate;
   $('#goalVal').textContent = p.dailyGoal;
   $('#languageSelect').value = p.language;
-  $('#themeToggle').textContent = p.theme === 'dark' ? '🌙' : '☀️';
   // stats
   const acc = s.solved ? Math.round((s.correct / s.solved) * 100) : 0;
   $('#statAccuracy').textContent = acc + '%';
@@ -542,10 +541,8 @@ function renderMistakes() {
 
 /* ================= Boot ================= */
 async function boot() {
-  // theme
-  document.documentElement.dataset.theme = store.state.profile.theme;
+  document.documentElement.removeAttribute('data-theme');
   applyI18n(store.state.profile.language);
-  $('#themeToggle').textContent = store.state.profile.theme === 'dark' ? '🌙' : '☀️';
 
   // navigation
   $$('.bottom-nav .nav-btn').forEach(b => b.addEventListener('click', () => goTo(b.dataset.nav)));
@@ -564,14 +561,6 @@ async function boot() {
   netBanner(navigator.onLine);
   window.addEventListener('online', () => netBanner(true));
   window.addEventListener('offline', () => netBanner(false));
-
-  // theme toggle
-  $('#themeToggle').addEventListener('click', () => {
-    store.state.profile.theme = store.state.profile.theme === 'dark' ? 'light' : 'dark';
-    store.save();
-    document.documentElement.dataset.theme = store.state.profile.theme;
-    $('#themeToggle').textContent = store.state.profile.theme === 'dark' ? '🌙' : '☀️';
-  });
 
   // daily 20
   $('#daily20Card').addEventListener('click', () => {
@@ -651,9 +640,14 @@ async function boot() {
   const bind = (id, key) => $(id).addEventListener('change', (e) => { ep[key] = e.target.value.trim(); store.save(); if (key === 'aiKey' || key === 'aiBase' || key === 'aiModel') renderAIStatus(); });
   bind('#caEndpoint', 'ca'); bind('#pyqEndpoint', 'pyq'); bind('#aiEndpoint', 'aiBase'); bind('#aiKey', 'aiKey'); bind('#aiModel', 'aiModel');
   $('#resetApiBtn').addEventListener('click', () => {
-    const tmp = store.state.endpoints.aiKey;
-    store.state.endpoints = { ...store.state.endpoints, ca: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/current-affairs.json', pyq: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/pyq.json' };
-    store.save(); renderProfile(); toast('Endpoints reset to defaults');
+    store.state.endpoints = {
+      ...store.state.endpoints,
+      ca: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/current-affairs.json',
+      pyq: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/pyq.json',
+      aiBase: 'https://openrouter.ai/api/v1',
+      aiModel: 'meta-llama/llama-3.3-70b-instruct:free',
+    };
+    store.save(); renderProfile(); renderAIStatus(); toast('Endpoints reset to OpenRouter defaults');
   });
   $('#refreshContentBtn').addEventListener('click', () => refreshContent(true));
 

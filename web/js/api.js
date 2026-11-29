@@ -47,14 +47,27 @@ export async function askAI(userText, history = []) {
   if (aiIsLive()) {
     const sys = { role: 'system', content: SYSTEM_PROMPT };
     const msgs = [sys, ...history.slice(-8), { role: 'user', content: userText }];
-    const res = await fetch(`${ep.aiBase.replace(/\/$/, '')}/chat/completions`, {
+    const endpoint = `${ep.aiBase.replace(/\/+$/, '')}/chat/completions`;
+    const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${ep.aiKey}` },
-      body: JSON.stringify({ model: ep.aiModel || 'gpt-4o-mini', messages: msgs, temperature: 0.4, max_tokens: 700 }),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${ep.aiKey}`,
+        // OpenRouter ranking headers (harmless on other OpenAI-compatible APIs)
+        'HTTP-Referer': 'https://github.com/siddhantakakhael-cyber/studypro',
+        'X-Title': 'StudyPro — AI Smart Study',
+      },
+      body: JSON.stringify({ model: ep.aiModel || 'meta-llama/llama-3.3-70b-instruct:free', messages: msgs, temperature: 0.4, max_tokens: 700 }),
     });
-    if (!res.ok) throw new Error(`AI API error ${res.status}`);
+    if (!res.ok) {
+      let detail = '';
+      try { detail = (await res.text()).slice(0, 200); } catch { /* ignore */ }
+      throw new Error(`HTTP ${res.status}${detail ? ' — ' + detail : ''}`);
+    }
     const json = await res.json();
-    return json.choices?.[0]?.message?.content?.trim() || 'No response from AI.';
+    const content = json.choices?.[0]?.message?.content?.trim();
+    if (!content) throw new Error('Empty response from model — try another model id (e.g. meta-llama/llama-3.3-70b-instruct:free)');
+    return content;
   }
   return offlineTutor(userText);
 }
@@ -95,5 +108,5 @@ export function offlineTutor(q) {
     if (entry.keys.some(k => text.includes(k.toLowerCase()))) return entry.answer;
   }
   // Generic-but-honest fallback with exam strategy
-  return `I don't have a verified offline answer for "${q.trim().slice(0, 80)}" yet.\n\n**What I can do offline**: polity (Articles, writs, amendments), history timelines, geography, economics (repo rate, fiscal deficit), physics/chemistry formulas, reasoning patterns, Hindi grammar, and exam strategy.\n\n**For full AI answers**: Profile → API Settings → paste any OpenAI-compatible key (OpenAI / Groq / OpenRouter). Then I'll answer anything, live.\n\n**Meanwhile**: revise your **Mistake Notebook** (📕) — fixing old mistakes is the highest-return revision. Which topic is this doubt from? Try PYQ Bank → filter by subject and search the keyword.`;
+  return `I don't have a verified offline answer for "${q.trim().slice(0, 80)}" yet.\n\n**What I can do offline**: polity (Articles, writs, amendments), history timelines, geography, economics (repo rate, fiscal deficit), physics/chemistry formulas, reasoning patterns, Hindi grammar, and exam strategy.\n\n**For full AI answers**: Profile → API Settings → paste your free **OpenRouter** key (openrouter.ai). Then I'll answer anything, live — hundreds of models, many free.\n\n**Meanwhile**: revise your **Mistake Notebook** (📕) — fixing old mistakes is the highest-return revision. Which topic is this doubt from? Try PYQ Bank → filter by subject and search the keyword.`;
 }

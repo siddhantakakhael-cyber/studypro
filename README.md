@@ -23,6 +23,7 @@ Grab `StudyPro-v1.0.0-debug.apk` from the [**Releases**](https://github.com/sidd
 | 📊 Progress Report — accuracy, subject-wise bars, 35-day heatmap streak, study points | ✅ Built |
 | 🎮 Gamification — streaks, points, badges, (offline) leaderboard | ✅ Built |
 | 🌐 Language — English ⇄ हिन्दी switch for the whole UI | ✅ Built |
+| 🎨 UI — clean white, flat, distraction-free (no dark mode, no gradients) | ✅ Built |
 | 🔔 Reminders — daily study reminder (in-app + browser notifications) | ✅ Built |
 | 🏆 Study Planner / Test Generator / Revision Coach — deterministic AI assistants | ✅ Built |
 | ⚙️ Admin Panel — add custom questions, export/import question bank (JSON) | ✅ Built |
@@ -40,7 +41,7 @@ The app treats **this repository as its content API** — no API keys, no server
 
 Both fall back to the **bundled snapshot** inside the APK when offline. Endpoints are configurable in-app: *Profile → API & Content Settings*. The PYQ bank contains real previous-year questions with answers + explanations (`content/pyq.json`).
 
-**Live AI (optional):** *Profile → API & Content Settings → Live AI* — paste any OpenAI-compatible endpoint + key (OpenAI, Groq, OpenRouter, local). Without a key, the AI Teacher uses a built-in offline tutor (polity, history, formulas, grammar, exam strategy). Your key never leaves the device (it's stored in `localStorage`, and is excluded from progress exports).
+**Live AI via OpenRouter (optional):** *Profile → API & Content Settings → Live AI via OpenRouter* — get a free key at [openrouter.ai](https://openrouter.ai), paste it there. Default model: `meta-llama/llama-3.3-70b-instruct:free` (swap for any of hundreds of models, e.g. `openai/gpt-4o-mini`, `google/gemini-2.0-flash-001`). Without a key, the AI Teacher uses a built-in offline tutor (polity, history, formulas, grammar, exam strategy). Your key never leaves the device (stored in `localStorage`, excluded from progress exports).
 
 ### Content API schema
 
@@ -53,7 +54,7 @@ Both fall back to the **bundled snapshot** inside the APK when offline. Endpoint
 studypro/
 ├── web/                  # The app (vanilla ES modules — zero framework, works offline)
 │   ├── index.html        #   5 tabs (Home|Study|Test|AI Teacher|Profile) + overlays
-│   ├── css/style.css     #   navy + saffron design system, light/dark themes
+│   ├── css/style.css     #   clean white flat design system
 │   └── js/               #   app.js (router/screens), store.js (state/SM-2/streaks/badges),
 │                         #   api.js (content API + AI client + offline tutor), quiz.js (test engine),
 │                         #   i18n.js (en/hi), data/ (exams, notes, vocab)

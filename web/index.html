@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-<meta name="theme-color" content="#0b1530" />
+<meta name="theme-color" content="#ffffff" />
 <meta name="description" content="StudyPro — AI Smart Study App for SSC, Railway, UPSC, Banking and Police exams. Daily current affairs, previous year questions, mock tests, AI teacher." />
 <title>StudyPro — AI Smart Study</title>
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
@@ -31,7 +31,6 @@
       </div>
       <div class="appbar-actions">
         <div class="streak-pill" id="streakPill" title="Daily streak">🔥 <span id="streakCount">0</span></div>
-        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
       </div>
     </header>
 
@@ -212,7 +211,7 @@
   <section class="screen" id="screen-ai" data-nav="ai">
     <header class="appbar">
       <div class="brand"><div class="brand-name">🤖 <span data-i18n="aiTitle">AI Personal Teacher</span></div></div>
-      <div class="ai-status" id="aiStatus">OFFLINE MODE</div>
+      <div class="ai-status" id="aiStatus">OFFLINE TUTOR</div>
     </header>
     <div class="scroll ai-scroll">
       <div class="ai-tabs" role="tablist">
@@ -329,11 +328,11 @@
         <label class="fld"><span data-i18n="pyqEndpoint">Previous Year Questions API URL</span><input type="url" id="pyqEndpoint" spellcheck="false" /></label>
         <div class="row-gap"><button class="btn ghost sm" id="refreshContentBtn">🔄 <span data-i18n="refreshNow">Refresh content now</span></button><button class="btn ghost sm" id="resetApiBtn">↺ Defaults</button></div>
 
-        <div class="card-title sm" style="margin-top:8px">🧠 <span data-i18n="aiKeySection">Live AI (optional)</span></div>
-        <div class="muted small" data-i18n="aiKeyNote">Paste any OpenAI-compatible API key for live LLM answers (OpenAI / OpenRouter / Groq / local). Without a key, AI Teacher uses the built-in offline tutor. Key stays on your phone only.</div>
-        <label class="fld"><span data-i18n="aiEndpoint">AI API base URL</span><input type="url" id="aiEndpoint" spellcheck="false" placeholder="https://api.openai.com/v1" /></label>
-        <label class="fld"><span data-i18n="aiKey">API key (stored on device)</span><input type="password" id="aiKey" spellcheck="false" placeholder="sk-…" autocomplete="off" /></label>
-        <label class="fld"><span data-i18n="aiModel">Model</span><input type="text" id="aiModel" spellcheck="false" placeholder="gpt-4o-mini" /></label>
+        <div class="card-title sm" style="margin-top:8px">🌐 <span data-i18n="aiKeySection">Live AI via OpenRouter</span></div>
+        <div class="muted small" data-i18n="aiKeyNote">Get a free key at openrouter.ai → paste it here. OpenRouter gives access to hundreds of models (free ones available, e.g. meta-llama/llama-3.3-70b-instruct:free). Without a key, AI Teacher uses the built-in offline tutor. Key stays on your phone only.</div>
+        <label class="fld"><span data-i18n="aiEndpoint">AI API base URL</span><input type="url" id="aiEndpoint" spellcheck="false" placeholder="https://openrouter.ai/api/v1" /></label>
+        <label class="fld"><span data-i18n="aiKey">OpenRouter API key (stored on device)</span><input type="password" id="aiKey" spellcheck="false" placeholder="sk-or-v1-…" autocomplete="off" /></label>
+        <label class="fld"><span data-i18n="aiModel">Model</span><input type="text" id="aiModel" spellcheck="false" placeholder="meta-llama/llama-3.3-70b-instruct:free" /></label>
       </div>
 
       <div class="section-head"><h2>🔔 <span data-i18n="reminders">Study Reminders</span></h2></div>

@@ -8,16 +8,15 @@ const DEFAULT_STATE = {
     targetDate: '2027-07-15',
     dailyGoal: 40,
     language: 'en',
-    theme: 'dark',
     reminder: false,
     reminderTime: '19:00',
   },
   endpoints: {
     ca: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/current-affairs.json',
     pyq: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/pyq.json',
-    aiBase: 'https://api.openai.com/v1',
+    aiBase: 'https://openrouter.ai/api/v1',
     aiKey: '',
-    aiModel: 'gpt-4o-mini',
+    aiModel: 'meta-llama/llama-3.3-70b-instruct:free',
   },
   stats: {
     points: 0,
@@ -59,6 +58,12 @@ function load() {
           ? Object.assign(merged[k], parsed[k]) : parsed[k];
       }
     }
+    // Migrate anyone who still has the old OpenAI defaults → OpenRouter
+    if (merged.endpoints.aiBase === 'https://api.openai.com/v1' && !(parsed.endpoints && parsed.endpoints.aiKey)) {
+      merged.endpoints.aiBase = DEFAULT_STATE.endpoints.aiBase;
+      merged.endpoints.aiModel = DEFAULT_STATE.endpoints.aiModel;
+    }
+    delete merged.profile.theme;
     return merged;
   } catch { return deepClone(DEFAULT_STATE); }
 }
