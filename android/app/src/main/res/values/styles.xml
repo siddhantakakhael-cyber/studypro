@@ -1,9 +1,10 @@
 <resources>
     <style name="Theme.StudyPro" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@drawable/splash_background</item>
-        <item name="android:statusBarColor">@color/navy_900</item>
-        <item name="android:navigationBarColor">@color/navy_900</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/white_pure</item>
+        <item name="android:navigationBarColor">@color/white_pure</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:forceDarkAllowed">false</item>
     </style>
 </resources>

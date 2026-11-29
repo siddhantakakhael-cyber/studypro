@@ -1,7 +1,7 @@
 // StudyPro — app boot, router and all screens
 import { store } from './store.js';
 import { applyI18n } from './i18n.js';
-import { getCurrentAffairs, getPYQs, askAI, aiIsLive } from './api.js';
+import { getCurrentAffairs, getPYQs, askAI, aiIsLive, classifyQuestion, clearAICache, aiCacheSize } from './api.js';
 import { EXAMS, SUBJECTS } from './data/exams.js';
 import { NOTES } from './data/notes.js';
 import { VOCAB, MOTIVATION } from './data/vocab.js';
@@ -181,12 +181,14 @@ function pyqItemHTML(q) {
       ${q.year ? `<span class="tag yr">${q.year}</span>` : ''}
       <span class="tag subj">${escapeHTML(q.subject || '')}</span>
       <span>${escapeHTML(q.difficulty || '')}</span>
+      ${q.verified ? '<span class="tag" style="background:#e7f5ec;color:#166534;border-color:#bbf0cf">✓ Real PYQ</span>' : ''}
     </div>
     <div class="pyq-q">${escapeHTML(q.question)}</div>
     <div class="pyq-toggle"><button class="chip-btn pyq-reveal">👁 Show answer</button></div>
     <div class="pyq-answer">
       <b>Answer:</b> ${escapeHTML(q.options?.[q.answer] ?? '')}<br>
       ${q.explanation ? `<span class="muted">${escapeHTML(q.explanation)}</span>` : ''}
+      ${q.source ? `<div class="small muted" style="margin:2px 0 6px">📚 Source: ${escapeHTML(q.source)}</div>` : ''}
       <div class="pyq-actions">
         <button class="chip-btn pyq-bookmark ${bookmarked ? 'on' : ''}">🔖 Bookmark</button>
         <button class="chip-btn pyq-mistake">📕 Add to mistakes</button>
@@ -290,9 +292,9 @@ function renderCALists() {
 
 /* ================= Test screen ================= */
 const GRAND_MOCKS = [
-  { id: 'grand1', num: '1', name: 'StudyPro Grand Mock #1 (Full Syllabus)', meta: '50 Qs · 60 min · −0.25 · GK+GS+Math+Hindi+Eng' },
-  { id: 'grand2', num: '2', name: 'StudyPro Grand Mock #2 (SSC Pattern)', meta: '50 Qs · 60 min · −0.25 · Speed-test mode' },
-  { id: 'grand3', num: '3', name: 'StudyPro Grand Mock #3 (Railway Pattern)', meta: '50 Qs · 60 min · −0.25 · RRB weightage' },
+  { id: 'grand1', num: '1', name: 'StudyPro Grand Mock #1 (Full Syllabus)', meta: '50 real PYQs · 60 min · −0.25 · 100% previous-year questions' },
+  { id: 'grand2', num: '2', name: 'StudyPro Grand Mock #2 (SSC Pattern)', meta: '50 real PYQs · 60 min · −0.25 · SSC weightage · zero invented questions' },
+  { id: 'grand3', num: '3', name: 'StudyPro Grand Mock #3 (Railway Pattern)', meta: '50 real PYQs · 60 min · −0.25 · RRB weightage · zero invented questions' },
 ];
 const PAPER_DEFS = [
   { id: 'paper-cgl2022', label: 'SSC CGL 2022', filter: q => q.exam === 'SSC CGL' && q.year === 2022 },
@@ -305,7 +307,7 @@ const PAPER_DEFS = [
   { id: 'paper-gd', label: 'SSC GD PYQs', filter: q => q.exam === 'SSC GD' },
   { id: 'paper-ntpc', label: 'Railway NTPC PYQs', filter: q => q.exam === 'RRB NTPC' },
   { id: 'paper-gd-rrb', label: 'Railway Group D PYQs', filter: q => q.exam === 'RRB Group D' },
-  { id: 'paper-alp', label: 'Railway ALP PYQs', filter: q => q.exam === 'Railway ALP' },
+  { id: 'paper-alp', label: 'Railway ALP PYQs', filter: q => q.exam === 'RRB ALP' },
   { id: 'paper-upsc', label: 'UPSC (CDS) PYQs', filter: q => q.exam === 'UPSC CDS' },
   { id: 'paper-bank', label: 'Banking PO PYQs', filter: q => q.exam === 'Banking PO' },
   { id: 'paper-bankclerk', label: 'Banking Clerk PYQs', filter: q => q.exam === 'Banking Clerk' },
@@ -409,9 +411,11 @@ async function sendChat(text) {
   state.chatHistory.push({ role: 'user', content: input });
   const typing = addChatMsg('ai typing', 'StudyPro AI is thinking…');
   try {
-    const answer = await askAI(input, state.chatHistory.slice(0, -1));
+    const { text: answer, fromCache, model } = await askAI(input, state.chatHistory.slice(0, -1), { webSearch: store.state.profile.webSearch });
     typing.classList.remove('typing');
-    typing.innerHTML = mdLite(answer);
+    typing.innerHTML = mdLite(answer) + (fromCache
+      ? '<div class="small muted" style="margin-top:6px">⚡ Served from on-device cache (saved AI answers never need re-fetch)</div>'
+      : (model && model !== 'offline' ? `<div class="small muted" style="margin-top:6px">🌐 ${escapeHTML(model)}</div>` : ''));
     state.chatHistory.push({ role: 'assistant', content: answer });
   } catch (e) {
     typing.classList.remove('typing');
@@ -524,6 +528,8 @@ function renderProfile() {
   $('#aiModel').value = store.state.endpoints.aiModel;
   $('#reminderToggle').checked = !!p.reminder;
   $('#reminderTime').value = p.reminderTime || '19:00';
+  $('#webSearchToggle').checked = !!p.webSearch;
+  $('#aiCacheLine').textContent = `🧠 AI cache: ${aiCacheSize()} answer(s) stored on this device`;
 }
 
 /* ================= Mistake notebook ================= */
@@ -582,6 +588,15 @@ async function boot() {
   $('#pyqSubject').addEventListener('change', () => applyPyqFilters());
   $('#pyqExam').addEventListener('change', () => applyPyqFilters());
   $('#pyqMore').addEventListener('click', () => { state.pyqPage += 1; renderPyqList(); });
+  $('#webSearchToggle').addEventListener('change', (e) => {
+    store.state.profile.webSearch = e.target.checked; store.save();
+    toast(e.target.checked ? '🌐 Web search ON — AI answers will use Google via OpenRouter (:online)' : '🌐 Web search OFF — AI answers from model knowledge only');
+  });
+  $('#clearAICacheBtn').addEventListener('click', () => {
+    const n = clearAICache(); store.save();
+    $('#aiCacheLine').textContent = '🧠 AI cache: 0 answer(s) stored on this device';
+    toast(`🗑 Cleared ${n} cached AI answer(s)`);
+  });
   $('#caCategory').addEventListener('change', renderCALists);
   $('#caRange').addEventListener('change', renderCALists);
   $('#caRefresh').addEventListener('click', async () => { await refreshContent(true); });
@@ -671,6 +686,22 @@ async function boot() {
   // admin panel
   $('#adminGearBtn').addEventListener('click', () => { updateAdminCount(); $('#adminOverlay').classList.remove('hidden'); });
   $('#adminClose').addEventListener('click', () => $('#adminOverlay').classList.add('hidden'));
+  $('#admClassifyBtn').addEventListener('click', async () => {
+    const q = $('#admQuestion').value.trim();
+    const note = $('#admClassifyNote');
+    if (!q) { toast('Type the question first, then tap AI classify'); return; }
+    if (!aiIsLive()) { note.textContent = '⚠️ Add your OpenRouter key in Profile → API Settings for AI classify — or tag subject manually.'; return; }
+    const btn = $('#admClassifyBtn');
+    const orig = btn.textContent;
+    btn.disabled = true; btn.textContent = '✨ Classifying…';
+    try {
+      const out = await classifyQuestion(q);
+      if (!out) { note.textContent = '⚠️ AI could not classify — try again or tag manually.'; return; }
+      admClassified = out;
+      $('#admSubject').value = out.subject;
+      note.textContent = `✨ AI tagged: ${out.subject} · ${out.difficulty} · ${out.topic} — please verify the answer before adding.`;
+    } finally { btn.disabled = false; btn.textContent = orig; }
+  });
   $('#admAddBtn').addEventListener('click', addCustomQuestion);
   $('#admExportBtn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify({ meta: { title: 'StudyPro Custom Question Bank', exported: new Date().toISOString() }, questions: store.state.customQuestions }, null, 2)], { type: 'application/json' });
@@ -762,6 +793,7 @@ function checkReminder() {
 
 function updateAdminCount() { $('#admCountLine').textContent = `${store.state.customQuestions.length} custom questions saved on this device`; }
 
+let admClassified = null; // set by "✨ AI classify" — applied to the next custom question saved
 function addCustomQuestion() {
   const q = $('#admQuestion').value.trim();
   const opts = [$('#admA').value, $('#admB').value, $('#admC').value, $('#admD').value].map(s => s.trim());
@@ -771,14 +803,15 @@ function addCustomQuestion() {
     exam: 'Custom',
     year: new Date().getFullYear(),
     subject: $('#admSubject').value,
-    topic: 'Custom',
-    difficulty: 'medium',
+    topic: admClassified?.topic || 'Custom',
+    difficulty: admClassified?.difficulty || 'medium',
     question: q,
     options: opts,
     answer: Number($('#admAnswer').value),
     explanation: $('#admExplanation').value.trim(),
   });
   store.save(); updateAdminCount(); populateFilterSelects(); renderExamChips(); applyPyqFilters(); renderMockLists();
+  admClassified = null; $('#admClassifyNote').textContent = 'AI classify uses your OpenRouter key to tag the question; answer stays verified by you.';
   $('#admQuestion').value = ''; $('#admA').value = ''; $('#admB').value = ''; $('#admC').value = ''; $('#admD').value = ''; $('#admExplanation').value = '';
   toast('✅ Question added to custom bank');
 }

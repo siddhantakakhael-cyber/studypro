@@ -10,6 +10,7 @@ const DEFAULT_STATE = {
     language: 'en',
     reminder: false,
     reminderTime: '19:00',
+    webSearch: false,
   },
   endpoints: {
     ca: 'https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/current-affairs.json',

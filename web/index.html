@@ -191,6 +191,7 @@
     </header>
     <div class="scroll">
       <div class="card negative-note">⚠️ <span data-i18n="negativeMarking">Negative marking: −0.25 per wrong answer (SSC/Railway pattern)</span></div>
+      <div class="muted small" id="realBankNote" style="padding:6px 4px 10px">🔒 Questions are <b>real previous-year questions</b> (126 banked, with source tags) — mocks never contain invented questions.</div>
 
       <div class="section-head"><h2>🏆 <span data-i18n="fullLength">Full-length Mock Tests</span></h2></div>
       <div id="mockTestList" class="mock-list"></div>
@@ -223,11 +224,14 @@
 
       <div class="ai-pane" id="ai-chat-pane">
         <div id="chatMessages" class="chat-box" aria-live="polite"></div>
-        <form id="chatForm" class="chat-inputbar">
-          <button type="button" class="icon-btn" id="voiceBtn" title="Voice input">🎙️</button>
-          <input type="text" id="chatInput" autocomplete="off" placeholder="Ask any doubt… e.g. 'Explain Article 21-A' or 'समास क्या है?'" />
-          <button type="submit" class="send-btn" aria-label="Send">➤</button>
-        </form>
+        <div class="chat-box-footer">
+          <label class="switch-row" style="padding:4px 2px 8px"><span style="font-size:.78rem;font-weight:600;color:var(--text-soft)">🌐 Google web search answers <small class="muted">(needs OpenRouter key · :online)</small></span><input type="checkbox" id="webSearchToggle" /></label>
+          <form id="chatForm" class="chat-inputbar">
+            <button type="button" class="icon-btn" id="voiceBtn" title="Voice input">🎙️</button>
+            <input type="text" id="chatInput" autocomplete="off" placeholder="Ask any doubt… e.g. 'Explain Article 21-A' or 'समास क्या है?'" />
+            <button type="submit" class="send-btn" aria-label="Send">➤</button>
+          </form>
+        </div>
         <div class="muted small" id="aiModeHint" style="padding:6px 14px"></div>
         <div class="chip-grid quick-doubts" id="quickDoubts"></div>
       </div>
@@ -327,6 +331,7 @@
         <label class="fld"><span data-i18n="caEndpoint">Current Affairs API URL</span><input type="url" id="caEndpoint" spellcheck="false" /></label>
         <label class="fld"><span data-i18n="pyqEndpoint">Previous Year Questions API URL</span><input type="url" id="pyqEndpoint" spellcheck="false" /></label>
         <div class="row-gap"><button class="btn ghost sm" id="refreshContentBtn">🔄 <span data-i18n="refreshNow">Refresh content now</span></button><button class="btn ghost sm" id="resetApiBtn">↺ Defaults</button></div>
+        <div class="row-gap" style="margin-top:6px"><div class="muted small" id="aiCacheLine" style="flex:1;align-self:center">🧠 AI cache: 0 answers (on this device)</div><button class="btn ghost sm" id="clearAICacheBtn">🗑 Clear AI cache</button></div>
 
         <div class="card-title sm" style="margin-top:8px">🌐 <span data-i18n="aiKeySection">Live AI via OpenRouter</span></div>
         <div class="muted small" data-i18n="aiKeyNote">Get a free key at openrouter.ai → paste it here. OpenRouter gives access to hundreds of models (free ones available, e.g. meta-llama/llama-3.3-70b-instruct:free). Without a key, AI Teacher uses the built-in offline tutor. Key stays on your phone only.</div>
@@ -447,7 +452,8 @@
             <label class="fld" style="flex:1"><span>Subject</span><select id="admSubject"></select></label>
           </div>
           <label class="fld"><span>Explanation</span><input id="admExplanation" placeholder="Why is this correct?" /></label>
-          <button class="btn primary full" id="admAddBtn">+ Add to question bank</button>
+          <div class="row-gap"><button class="btn ghost" id="admClassifyBtn" type="button">✨ AI classify (subject·level·topic)</button><button class="btn primary" id="admAddBtn" style="flex:1">+ Add to question bank</button></div>
+          <div class="muted small" id="admClassifyNote" style="margin-top:4px">AI classify uses your OpenRouter key to tag the question; answer stays verified by you.</div>
         </div>
         <div class="row-gap" style="margin-top:8px">
           <button class="btn ghost" id="admExportBtn">⬇ Export custom JSON</button>

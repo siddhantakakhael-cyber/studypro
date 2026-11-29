@@ -18,7 +18,7 @@ Grab `StudyPro-v1.0.0-debug.apk` from the [**Releases**](https://github.com/sidd
 | 📖 Study Material — 12 subjects, chapter-wise notes + formulas + important questions | ✅ Built |
 | 📝 Mock Tests — full-length tests, subject-wise, previous-year papers, live timer, **−0.25 negative marking**, result analysis | ✅ Built |
 | 📰 Current Affairs — **live daily sync from PIB / The Hindu / Indian Express / Livemint RSS via content API**, schemes, important days, CA quiz | ✅ Built |
-| 🎓 Previous Year Questions — **80+ solved PYQs (2015–2023) in the PYQ bank API**, filterable by exam/subject/year, search | ✅ Built |
+| 🎓 Previous Year Questions — **126 real, source-tagged previous-year questions (2015–2023, all `verified: true`)**, filterable by exam/subject/year, search | ✅ Built |
 | 🔁 Smart Learning — daily 20-question challenge, SM-2 spaced repetition, weak-topic detection, bookmarks | ✅ Built |
 | 📊 Progress Report — accuracy, subject-wise bars, 35-day heatmap streak, study points | ✅ Built |
 | 🎮 Gamification — streaks, points, badges, (offline) leaderboard | ✅ Built |
@@ -37,16 +37,20 @@ The app treats **this repository as its content API** — no API keys, no server
 | API | URL | Refreshed by |
 |---|---|---|
 | Current Affairs | `https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/current-affairs.json` | `.github/workflows/update-current-affairs.yml` — **every day 06:00 IST** from PIB, The Hindu, Indian Express, Livemint RSS |
-| PYQ Bank | `https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/pyq.json` | curated (80 questions); app also merges your custom questions |
+| PYQ Bank | `https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/pyq.json` | curated (126 real verified questions, v1.1.0); app also merges your custom questions |
 
 Both fall back to the **bundled snapshot** inside the APK when offline. Endpoints are configurable in-app: *Profile → API & Content Settings*. The PYQ bank contains real previous-year questions with answers + explanations (`content/pyq.json`).
 
 **Live AI via OpenRouter (optional):** *Profile → API & Content Settings → Live AI via OpenRouter* — get a free key at [openrouter.ai](https://openrouter.ai), paste it there. Default model: `meta-llama/llama-3.3-70b-instruct:free` (swap for any of hundreds of models, e.g. `openai/gpt-4o-mini`, `google/gemini-2.0-flash-001`). Without a key, the AI Teacher uses a built-in offline tutor (polity, history, formulas, grammar, exam strategy). Your key never leaves the device (stored in `localStorage`, excluded from progress exports).
 
+**AI extras (all on-device):** 🌐 *Google web-search answers* — toggle in the AI Teacher tab; routes the request via OpenRouter `:online` so answers are grounded in live Google results instead of model memory. 🧠 *On-device AI cache* — every live answer is cached on your phone (LRU, 100 entries, Profile → Clear AI cache anytime); repeated questions never hit the network. ✨ *AI question classification* — Admin panel can tag new custom questions (subject/difficulty/topic) via your key; the answer itself is always verified by you.
+
+**100% real questions:** every mock, PYQ paper, grand mock and subject test is composed **only** from the source-tagged bank in `content/pyq.json` (SSC CGL/CHSL/MTS/GD, RRB NTPC/Group D/ALP, UPSC CDS, Banking PO/Clerk — 2015–2023, each entry `verified: true` with a `source` tag). No invented questions anywhere; the UI badges each item ✓ Real PYQ with its source.
+
 ### Content API schema
 
 `current-affairs.json` → `meta`, `news[]` (auto), `schemes[]` (curated), `importantDays[]` (curated), `quiz[]` (CA quiz).
-`pyq.json` → `meta`, `questions[]` (`id, exam, year, subject, topic, difficulty, question, options[], answer (index), explanation`).
+`pyq.json` → `meta`, `questions[]` (`id, exam, year, subject, topic, difficulty, question, options[], answer (index), explanation, source, verified`).
 
 ## 🏗️ Architecture
 
@@ -91,6 +95,6 @@ gradle :app:assembleDebug               # needs JDK 17 + Android SDK (platform 3
 
 - The leaderboard is an **offline estimate** against fixed aspirant profiles (no server backend yet).
 - Notifications fire **while the app/web is open** (or via the browser) — not as background push. For true background push you'd need FCM + a backend.
-- "Previous Year Papers" filter to the PYQs banked in `content/pyq.json` (80 tagged questions); expand the bank by editing that file or via the Admin panel import.
+- "Previous Year Papers" filter to the PYQs banked in `content/pyq.json` (126 verified real questions, all with source tags); expand the bank by editing that file or via the Admin panel import.
 - Debug APK is self-signed for sideloading. For Play Store, configure a release keystore in `android/app/build.gradle`.
 - Current-affairs *news* items are only as fresh as the last scheduled sync; schemes/important-days revision packs are curated and always available offline.

@@ -1,8 +1,12 @@
-// StudyPro API layer — live content from JSON APIs with offline bundled fallback.
+// StudyPro API layer — live content from JSON APIs with device cache + offline bundled fallback.
 // Endpoints are configurable in Profile → API & Content Settings (defaults: this repo's raw URLs).
 import { store } from './store.js';
 
 const TIMEOUT_MS = 8000;
+const CA_CACHE = 'studypro.cache.ca.v1';
+const PYQ_CACHE = 'studypro.cache.pyq.v1';
+const AI_CACHE = 'studypro.aicache.v1';
+const AI_CACHE_CAP = 100;
 
 async function fetchJSON(url) {
   const ctrl = new AbortController();
@@ -14,37 +18,60 @@ async function fetchJSON(url) {
   } finally { clearTimeout(timer); }
 }
 
-async function withFallback(remoteUrl, localPath) {
+// Live API → device cache (localStorage) → bundled snapshot
+async function loadContent(remoteUrl, localPath, cacheKey) {
   try {
     const data = await fetchJSON(remoteUrl);
+    try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data })); } catch { /* full */ }
     return { data, source: 'live' };
-  } catch (e) {
-    console.warn('[StudyPro] live fetch failed, using bundled snapshot:', e.message);
+  } catch (e1) {
+    console.warn('[StudyPro] live fetch failed, trying device cache:', e1.message);
+    try {
+      const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && cached.data) return { data: cached.data, source: 'cache' };
+    } catch { /* fall through */ }
+    console.warn('[StudyPro] device cache empty, using bundled snapshot');
     const data = await fetchJSON(localPath);
     return { data, source: 'offline' };
   }
 }
 
 export async function getCurrentAffairs() {
-  const { data, source } = await withFallback(store.state.endpoints.ca, 'content/current-affairs.json');
+  const { data, source } = await loadContent(store.state.endpoints.ca, 'content/current-affairs.json', CA_CACHE);
   return { ...data, _source: source };
 }
 
 export async function getPYQs() {
-  const { data, source } = await withFallback(store.state.endpoints.pyq, 'content/pyq.json');
-  const bundled = await fetchJSON('content/pyq.json');
+  const { data, source } = await loadContent(store.state.endpoints.pyq, 'content/pyq.json', PYQ_CACHE);
+  let bundled;
+  try { bundled = await fetchJSON('content/pyq.json'); } catch { bundled = { questions: [] }; }
   const merged = new Map();
   for (const q of [...(bundled.questions || []), ...(data.questions || [])]) merged.set(q.id, q);
   return { questions: [...merged.values()], _source: source, meta: data.meta || bundled.meta };
 }
 
+/* =============== Local AI answer cache (device-only; never exported) =============== */
+function readAICache() { try { return JSON.parse(localStorage.getItem(AI_CACHE) || '{}'); } catch { return {}; } }
+function writeAICache(c) { try { localStorage.setItem(AI_CACHE, JSON.stringify(c)); } catch { /* ignore */ } }
+function aiCacheKeyFor(model, text) { return model + '::' + String(text).trim().toLowerCase().slice(0, 180); }
+export function aiCacheSize() { return Object.keys(readAICache()).length; }
+export function clearAICache() { const n = aiCacheSize(); try { localStorage.removeItem(AI_CACHE); } catch { /* ignore */ } return n; }
+
 // ================= AI Teacher =================
 
 export function aiIsLive() { return !!(store.state.endpoints.aiKey || '').trim(); }
 
-export async function askAI(userText, history = []) {
+export async function askAI(userText, history = [], opts = {}) {
   const ep = store.state.endpoints;
+  const useWeb = opts.webSearch ?? !!store.state.profile.webSearch;
   if (aiIsLive()) {
+    let model = ep.aiModel || 'meta-llama/llama-3.3-70b-instruct:free';
+    // OpenRouter: appending ':online' routes the request through its web-search plugin (Google-grounded answers)
+    if (useWeb && /openrouter\.ai/i.test(ep.aiBase) && !/:online$/.test(model)) model += ':online';
+    const cacheKey = aiCacheKeyFor(model, userText);
+    const cache = readAICache();
+    if (cache[cacheKey]) return { text: cache[cacheKey].text, fromCache: true, model };
+
     const sys = { role: 'system', content: SYSTEM_PROMPT };
     const msgs = [sys, ...history.slice(-8), { role: 'user', content: userText }];
     const endpoint = `${ep.aiBase.replace(/\/+$/, '')}/chat/completions`;
@@ -57,7 +84,7 @@ export async function askAI(userText, history = []) {
         'HTTP-Referer': 'https://github.com/siddhantakakhael-cyber/studypro',
         'X-Title': 'StudyPro — AI Smart Study',
       },
-      body: JSON.stringify({ model: ep.aiModel || 'meta-llama/llama-3.3-70b-instruct:free', messages: msgs, temperature: 0.4, max_tokens: 700 }),
+      body: JSON.stringify({ model, messages: msgs, temperature: 0.4, max_tokens: 700 }),
     });
     if (!res.ok) {
       let detail = '';
@@ -67,9 +94,51 @@ export async function askAI(userText, history = []) {
     const json = await res.json();
     const content = json.choices?.[0]?.message?.content?.trim();
     if (!content) throw new Error('Empty response from model — try another model id (e.g. meta-llama/llama-3.3-70b-instruct:free)');
-    return content;
+    // Save to device cache (LRU, cap 100)
+    cache[cacheKey] = { text: content, model, ts: Date.now() };
+    const keys = Object.keys(cache);
+    if (keys.length > AI_CACHE_CAP) {
+      for (const [k] of keys.map(k => [k, cache[k].ts || 0]).sort((a, b) => a[1] - b[1]).slice(0, keys.length - AI_CACHE_CAP)) delete cache[k];
+    }
+    writeAICache(cache);
+    return { text: content, fromCache: false, model };
   }
-  return offlineTutor(userText);
+  return { text: offlineTutor(userText), fromCache: false, model: 'offline' };
+}
+
+// AI classification for Admin panel — returns {subject, difficulty, topic} or null
+const SUBJECT_IDS = ['History', 'Geography', 'Polity', 'Economics', 'Physics', 'Chemistry', 'Biology', 'Math', 'Reasoning', 'GK', 'English', 'Hindi'];
+export async function classifyQuestion(qText) {
+  if (!aiIsLive()) return null;
+  const ep = store.state.endpoints;
+  try {
+    const res = await fetch(`${ep.aiBase.replace(/\/+$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${ep.aiKey}`,
+        'X-Title': 'StudyPro — AI Smart Study',
+      },
+      body: JSON.stringify({
+        model: ep.aiModel || 'meta-llama/llama-3.3-70b-instruct:free',
+        temperature: 0,
+        max_tokens: 90,
+        messages: [
+          { role: 'system', content: 'You classify Indian competitive-exam questions. Reply ONLY with strict JSON: {"subject":"one of History, Geography, Polity, Economics, Physics, Chemistry, Biology, Math, Reasoning, GK, English, Hindi","difficulty":"easy|medium|hard","topic":"2-3 word topic"}' },
+          { role: 'user', content: String(qText).slice(0, 500) },
+        ],
+      }),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const text = json.choices?.[0]?.message?.content || '';
+    const match = text.match(/\{[^{}]+\}/);
+    if (!match) return null;
+    const out = JSON.parse(match[0]);
+    const subject = SUBJECT_IDS.find(s => s.toLowerCase() === String(out.subject || '').toLowerCase()) || 'GK';
+    const d = String(out.difficulty || '').toLowerCase();
+    return { subject, difficulty: ['easy', 'medium', 'hard'].includes(d) ? d : 'medium', topic: String(out.topic || 'Custom').slice(0, 40) };
+  } catch { return null; }
 }
 
 const SYSTEM_PROMPT = `You are StudyPro, an expert AI teacher for Indian competitive exams (SSC CGL/CHSL/MTS/GD, Railway NTPC/Group D/ALP, UPSC, State PSC, Banking PO/Clerk, Police & Defence).
