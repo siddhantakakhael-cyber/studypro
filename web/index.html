@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0b1530" />
+<meta name="description" content="StudyPro — AI Smart Study App for SSC, Railway, UPSC, Banking and Police exams. Daily current affairs, previous year questions, mock tests, AI teacher." />
+<title>StudyPro — AI Smart Study</title>
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="phone">
+
+  <!-- Offline / sync banner -->
+  <div id="netBanner" class="net-banner hidden"></div>
+
+  <!-- ============ SCREENS ============ -->
+
+  <!-- HOME DASHBOARD -->
+  <section class="screen active" id="screen-home" data-nav="home">
+    <header class="appbar">
+      <div class="brand">
+        <img src="assets/icons/icon-192.png" class="brand-logo" alt="StudyPro logo" />
+        <div>
+          <div class="brand-name">StudyPro</div>
+          <div class="brand-tag">AI SMART STUDY · UPSC · SSC · BANK</div>
+        </div>
+      </div>
+      <div class="appbar-actions">
+        <div class="streak-pill" id="streakPill" title="Daily streak">🔥 <span id="streakCount">0</span></div>
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <div class="scroll">
+      <!-- Hero / countdown -->
+      <div class="hero card">
+        <div class="hero-left">
+          <div class="hero-hello" id="greetLine">Good morning, Aspirant!</div>
+          <div class="hero-exam" id="countdownExam">SSC CGL 2026</div>
+          <div class="hero-countdown">
+            <div class="cd-box"><div class="cd-num" id="cdDays">--</div><div class="cd-lab" data-i18n="days">days</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdHours">--</div><div class="cd-lab" data-i18n="hrs">hrs</div></div>
+            <div class="cd-box"><div class="cd-num" id="cdMins">--</div><div class="cd-lab" data-i18n="min">min</div></div>
+          </div>
+          <button class="mini-btn" data-goto="profile">✎ <span data-i18n="changeTarget">Change target</span></button>
+        </div>
+        <div class="hero-ring">
+          <svg viewBox="0 0 120 120" class="ring-svg" role="img" aria-label="Daily target progress">
+            <circle cx="60" cy="60" r="52" class="ring-bg"/>
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="targetRing"/>
+          </svg>
+          <div class="ring-text"><div class="ring-pct" id="targetPct">0%</div><div class="ring-lab" data-i18n="dailyTarget">Daily target</div></div>
+        </div>
+      </div>
+
+      <!-- Daily study target strip -->
+      <div class="card target-strip">
+        <div class="target-row">
+          <div>
+            <div class="card-title sm">🎯 <span data-i18n="todaysStudyTarget">Today's Study Target</span></div>
+            <div class="muted small"><span id="targetDone">0</span> / <span id="targetGoal">40</span> <span data-i18n="questionsSolved">questions solved</span></div>
+          </div>
+          <div class="target-actions">
+            <button class="mini-btn accent" id="logStudyBtn">+15 min</button>
+            <button class="mini-btn" id="setGoalBtn">Goal</button>
+          </div>
+        </div>
+        <div class="progress"><div class="progress-fill" id="targetBar" style="width:0%"></div></div>
+        <div class="muted small" style="margin-top:6px">📖 <span id="studyMinutes">0</span> <span data-i18n="studyMinToday">min studied today</span> · ✅ <span id="qaToday">0</span> <span data-i18n="correctToday">correct today</span></div>
+      </div>
+
+      <!-- Daily quiz 20 questions -->
+      <div class="card quiz-cta" id="daily20Card" role="button" tabindex="0">
+        <div class="quiz-cta-left">
+          <div class="quiz-cta-badge">20</div>
+          <div>
+            <div class="card-title" data-i18n="daily20">Daily 20 Questions Challenge</div>
+            <div class="muted small" data-i18n="daily20sub">Random mix from your syllabus · +10 pts each</div>
+          </div>
+        </div>
+        <div class="chev">›</div>
+      </div>
+
+      <!-- Current Affairs -->
+      <div class="section-head">
+        <h2>📰 <span data-i18n="todaysCurrentAffairs">Today's Current Affairs</span></h2>
+        <button class="link-btn" data-goto="currentAffairs" data-i18n="seeAll">See all</button>
+      </div>
+      <div id="homeCA" class="ca-list"><div class="loading">⏳ <span data-i18n="loadingCA">Loading current affairs…</span></div></div>
+
+      <!-- Quick actions -->
+      <div class="section-head"><h2>⚡ <span data-i18n="quickActions">Quick Actions</span></h2></div>
+      <div class="quick-grid">
+        <button class="quick-item" data-goto="pyq"><span class="q-ico">📚</span><span>PYQ Bank</span><small>80+ solved PYQs</small></button>
+        <button class="quick-item" data-goto="mock"><span class="q-ico">📝</span><span>Mock Test</span><small>Full test + analysis</small></button>
+        <button class="quick-item" data-goto="notes"><span class="q-ico">🗒️</span><span>Notes</span><small>Chapter-wise</small></button>
+        <button class="quick-item" data-goto="revision"><span class="q-ico">🔁</span><span>Revision</span><small>Spaced repetition</small></button>
+        <button class="quick-item" data-goto="mistakes"><span class="q-ico">📕</span><span>Mistake Book</span><small id="mistakeCountHome">0 saved</small></button>
+        <button class="quick-item" data-goto="vocab"><span class="q-ico">🔤</span><span>Daily Vocab</span><small>1 word a day</small></button>
+      </div>
+
+      <!-- Motivation -->
+      <div class="card quote-card">
+        <div class="quote-mark">“</div>
+        <div class="quote-text" id="motivationQuote">Success is the sum of small efforts, repeated day in and day out.</div>
+        <div class="quote-author" id="motivationAuthor">StudyPro Motivation</div>
+      </div>
+
+      <!-- Pending chapters -->
+      <div class="section-head"><h2>📌 <span data-i18n="pendingChapters">Pending Chapters</span></h2><button class="link-btn" data-goto="notes" data-i18n="viewNotes">View notes</button></div>
+      <div id="pendingChapters" class="pending-list"></div>
+      <div class="foot-space"></div>
+    </div>
+  </section>
+
+  <!-- STUDY (PYQ + Notes + CA) -->
+  <section class="screen" id="screen-study" data-nav="study">
+    <header class="appbar">
+      <div class="brand"><div class="brand-name">📖 <span data-i18n="studyTitle">Study Material</span></div></div>
+      <div class="search-chip" style="visibility:hidden">.</div>
+    </header>
+    <div class="scroll">
+      <div class="exam-chips" id="examChips"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-studytab="pyq">PYQs</button>
+        <button class="tab" data-studytab="notes" data-i18n="notesTab">Notes</button>
+        <button class="tab" data-studytab="ca" data-i18n="caTab">Current Affairs</button>
+        <button class="tab" data-studytab="schemes">Schemes</button>
+      </div>
+
+      <div class="study-pane" id="pane-pyq">
+        <div class="filter-bar">
+          <input type="search" id="pyqSearch" placeholder="Search question, topic, keyword…" aria-label="Search PYQs" />
+          <select id="pyqSubject" aria-label="Filter subject"></select>
+          <select id="pyqExam" aria-label="Filter exam"></select>
+        </div>
+        <div class="muted small result-meta"><span id="pyqCount">0</span> questions · <span data-i18n="tapToReveal">tap a question to reveal answer</span></div>
+        <div id="pyqList" class="pyq-list"></div>
+        <div class="load-more-wrap"><button class="btn ghost" id="pyqMore">Load more</button></div>
+      </div>
+
+      <div class="study-pane hidden" id="pane-notes">
+        <div class="subject-grid" id="subjectGrid"></div>
+      </div>
+
+      <div class="study-pane hidden" id="pane-ca">
+        <div class="filter-bar">
+          <select id="caCategory" aria-label="Filter category">
+            <option value="all">All categories</option>
+            <option value="national">National</option>
+            <option value="international">International</option>
+            <option value="sports">Sports</option>
+            <option value="economy">Economy</option>
+            <option value="schemes">Schemes</option>
+            <option value="science">Science & Tech</option>
+            <option value="defence">Defence</option>
+            <option value="info">Info</option>
+          </select>
+          <select id="caRange" aria-label="Filter date range">
+            <option value="all">All time</option>
+            <option value="today">Today</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+          </select>
+          <button class="icon-btn" id="caRefresh" title="Refresh from API">🔄</button>
+        </div>
+        <div class="muted small" id="caUpdatedLine"></div>
+        <div id="caFullList" class="ca-list"></div>
+        <div class="section-head"><h2>📅 <span data-i18n="importantDays">Important Days</span></h2></div>
+        <div id="importantDays" class="days-grid"></div>
+        <div class="section-head"><h2>❓ <span data-i18n="caQuiz">Current Affairs Quiz</span></h2><button class="link-btn" id="caQuizBtn" data-i18n="startQuiz">Start CA Quiz</button></div>
+        <div class="muted small" data-i18n="caQuizSub">12 exam-oriented questions from schemes & important days.</div>
+      </div>
+
+      <div class="study-pane hidden" id="pane-schemes">
+        <div id="schemesList" class="schemes-list"></div>
+      </div>
+      <div class="foot-space"></div>
+    </div>
+  </section>
+
+  <!-- TEST (mocks) -->
+  <section class="screen" id="screen-test" data-nav="test">
+    <header class="appbar">
+      <div class="brand"><div class="brand-name">📝 <span data-i18n="mockTitle">Mock Tests & Exams</span></div></div>
+      <div class="points-pill">⭐ <span id="pointsVal">0</span></div>
+    </header>
+    <div class="scroll">
+      <div class="card negative-note">⚠️ <span data-i18n="negativeMarking">Negative marking: −0.25 per wrong answer (SSC/Railway pattern)</span></div>
+
+      <div class="section-head"><h2>🏆 <span data-i18n="fullLength">Full-length Mock Tests</span></h2></div>
+      <div id="mockTestList" class="mock-list"></div>
+
+      <div class="section-head"><h2>🎯 <span data-i18n="subjectTests">Subject-wise Tests</span></h2></div>
+      <div id="subjectTestList" class="chip-grid"></div>
+
+      <div class="section-head"><h2>📜 <span data-i18n="pyqPapers">Previous Year Papers</span></h2></div>
+      <div id="paperList" class="chip-grid"></div>
+
+      <div class="section-head"><h2>📈 <span data-i18n="leaderboard">Leaderboard</span> <span class="muted small">(offline rank estimate)</span></h2></div>
+      <div id="leaderboard" class="leaderboard"></div>
+      <div class="foot-space"></div>
+    </div>
+  </section>
+
+  <!-- AI TEACHER -->
+  <section class="screen" id="screen-ai" data-nav="ai">
+    <header class="appbar">
+      <div class="brand"><div class="brand-name">🤖 <span data-i18n="aiTitle">AI Personal Teacher</span></div></div>
+      <div class="ai-status" id="aiStatus">OFFLINE MODE</div>
+    </header>
+    <div class="scroll ai-scroll">
+      <div class="ai-tabs" role="tablist">
+        <button class="tab active" data-aitab="chat" data-i18n="aitabChat">Doubt Chat</button>
+        <button class="tab" data-aitab="planner" data-i18n="aitabPlanner">Study Planner</button>
+        <button class="tab" data-aitab="generator" data-i18n="aitabGen">Test Generator</button>
+        <button class="tab" data-aitab="coach" data-i18n="aitabCoach">Revision Coach</button>
+      </div>
+
+      <div class="ai-pane" id="ai-chat-pane">
+        <div id="chatMessages" class="chat-box" aria-live="polite"></div>
+        <form id="chatForm" class="chat-inputbar">
+          <button type="button" class="icon-btn" id="voiceBtn" title="Voice input">🎙️</button>
+          <input type="text" id="chatInput" autocomplete="off" placeholder="Ask any doubt… e.g. 'Explain Article 21-A' or 'समास क्या है?'" />
+          <button type="submit" class="send-btn" aria-label="Send">➤</button>
+        </form>
+        <div class="muted small" id="aiModeHint" style="padding:6px 14px"></div>
+        <div class="chip-grid quick-doubts" id="quickDoubts"></div>
+      </div>
+
+      <div class="ai-pane hidden" id="ai-planner-pane">
+        <div class="card">
+          <div class="card-title">🗓 <span data-i18n="plannerTitle">AI Study Plan Generator</span></div>
+          <div class="muted small" data-i18n="plannerSub">Personalised week plan from your weak subjects + exam countdown.</div>
+          <label class="fld"><span data-i18n="hoursPerDay">Hours per day</span>
+            <div class="stepper"><button type="button" id="hrsMinus">−</button><div id="hrsVal">3</div><button type="button" id="hrsPlus">+</button></div>
+          </label>
+          <button class="btn primary full" id="genPlanBtn" data-i18n="generatePlan">Generate my 7-day plan</button>
+        </div>
+        <div id="planOutput" class="plan-output"></div>
+      </div>
+
+      <div class="ai-pane hidden" id="ai-generator-pane">
+        <div class="card">
+          <div class="card-title">🧪 <span data-i18n="genTitle">AI Test Generator</span></div>
+          <div class="muted small" data-i18n="genSub">Build a custom test from PYQs by subject and difficulty.</div>
+          <label class="fld"><span data-i18n="subject">Subject</span><select id="genSubject"></select></label>
+          <label class="fld"><span data-i18n="difficulty">Difficulty</span>
+            <select id="genDifficulty"><option value="any">Any</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+          </label>
+          <label class="fld"><span data-i18n="noOfQuestions">Number of questions</span>
+            <div class="stepper"><button type="button" id="genQMinus">−</button><div id="genQVal">10</div><button type="button" id="genQPlus">+</button></div>
+          </label>
+          <button class="btn primary full" id="genTestBtn" data-i18n="buildTest">Build & start test</button>
+        </div>
+      </div>
+
+      <div class="ai-pane hidden" id="ai-coach-pane">
+        <div class="card">
+          <div class="card-title">🔁 <span data-i18n="coachTitle">Spaced Revision Coach</span></div>
+          <div class="muted small" data-i18n="coachSub">Questions from your bookmarks & mistake book are rescheduled by SM-2 spaced repetition.</div>
+          <div class="coach-stats">
+            <div class="coach-stat"><div class="coach-num" id="dueCount">0</div><div class="muted small" data-i18n="dueToday">due today</div></div>
+            <div class="coach-stat"><div class="coach-num" id="bookmarkCount">0</div><div class="muted small" data-i18n="bookmarked">bookmarked</div></div>
+            <div class="coach-stat"><div class="coach-num" id="mistakeCount">0</div><div class="muted small" data-i18n="mistakes">mistakes</div></div>
+          </div>
+          <button class="btn primary full" id="startRevisionBtn" data-i18n="startRevision">Start revision session</button>
+        </div>
+        <div class="muted small" style="padding:0 4px" data-i18n="coachNote">Rate each recall honestly — the algorithm schedules the next review.</div>
+      </div>
+      <div class="foot-space"></div>
+    </div>
+  </section>
+
+  <!-- PROFILE / SETTINGS / PROGRESS -->
+  <section class="screen" id="screen-profile" data-nav="profile">
+    <header class="appbar">
+      <div class="brand"><div class="brand-name">👤 <span data-i18n="profileTitle">Profile & Progress</span></div></div>
+      <button class="icon-btn" id="adminGearBtn" title="Admin panel">⚙️</button>
+    </header>
+    <div class="scroll">
+      <div class="card profile-card">
+        <div class="avatar" id="avatarInitial">A</div>
+        <div class="profile-meta">
+          <input id="profileName" class="name-input" value="Aspirant" maxlength="40" aria-label="Your name" />
+          <div class="muted small" id="profileExamLine">Target: SSC CGL</div>
+          <div class="badge-row" id="badgeRow"></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>📊 <span data-i18n="progressReport">Progress Report</span></h2></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="statAccuracy">0%</div><div class="muted small" data-i18n="accuracy">Accuracy</div></div>
+        <div class="stat-card"><div class="stat-num" id="statSolved">0</div><div class="muted small" data-i18n="solved">Questions solved</div></div>
+        <div class="stat-card"><div class="stat-num" id="statPoints">0</div><div class="muted small" data-i18n="points">Study points</div></div>
+        <div class="stat-card"><div class="stat-num" id="statBestStreak">0</div><div class="muted small" data-i18n="bestStreak">Best streak</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title sm">📅 <span data-i18n="last35days">Last 35 days activity</span></div>
+        <div class="heatmap" id="streakHeatmap"></div>
+        <div class="heatmap-legend muted small"><span>Less</span><i class="hm d0"></i><i class="hm d1"></i><i class="hm d2"></i><i class="hm d3"></i><i class="hm d4"></i><span>More</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title sm">📚 <span data-i18n="subjectwise">Subject-wise performance</span></div>
+        <div id="subjectPerf" class="subject-perf"></div>
+      </div>
+
+      <div class="section-head"><h2>🎯 <span data-i18n="examTarget">Exam Target</span></h2></div>
+      <div class="card form-card">
+        <label class="fld"><span data-i18n="targetExam">Target exam</span><select id="targetExam"></select></label>
+        <label class="fld"><span data-i18n="expectedDate">Expected exam date</span><input type="date" id="targetDate" /></label>
+        <label class="fld"><span data-i18n="dailyGoal">Daily question goal</span>
+          <div class="stepper"><button type="button" id="goalMinus">−</button><div id="goalVal">40</div><button type="button" id="goalPlus">+</button></div>
+        </label>
+        <label class="fld"><span data-i18n="language">Language</span><select id="languageSelect"><option value="en">English</option><option value="hi">हिन्दी (Hindi)</option></select></label>
+      </div>
+
+      <div class="section-head"><h2>🔌 <span data-i18n="apiSettings">API & Content Settings</span></h2></div>
+      <div class="card form-card">
+        <div class="muted small" data-i18n="apiNote">Current affairs & PYQs stream from these JSON APIs. Works offline too (bundled snapshot). Leave defaults unless you host your own.</div>
+        <label class="fld"><span data-i18n="caEndpoint">Current Affairs API URL</span><input type="url" id="caEndpoint" spellcheck="false" /></label>
+        <label class="fld"><span data-i18n="pyqEndpoint">Previous Year Questions API URL</span><input type="url" id="pyqEndpoint" spellcheck="false" /></label>
+        <div class="row-gap"><button class="btn ghost sm" id="refreshContentBtn">🔄 <span data-i18n="refreshNow">Refresh content now</span></button><button class="btn ghost sm" id="resetApiBtn">↺ Defaults</button></div>
+
+        <div class="card-title sm" style="margin-top:8px">🧠 <span data-i18n="aiKeySection">Live AI (optional)</span></div>
+        <div class="muted small" data-i18n="aiKeyNote">Paste any OpenAI-compatible API key for live LLM answers (OpenAI / OpenRouter / Groq / local). Without a key, AI Teacher uses the built-in offline tutor. Key stays on your phone only.</div>
+        <label class="fld"><span data-i18n="aiEndpoint">AI API base URL</span><input type="url" id="aiEndpoint" spellcheck="false" placeholder="https://api.openai.com/v1" /></label>
+        <label class="fld"><span data-i18n="aiKey">API key (stored on device)</span><input type="password" id="aiKey" spellcheck="false" placeholder="sk-…" autocomplete="off" /></label>
+        <label class="fld"><span data-i18n="aiModel">Model</span><input type="text" id="aiModel" spellcheck="false" placeholder="gpt-4o-mini" /></label>
+      </div>
+
+      <div class="section-head"><h2>🔔 <span data-i18n="reminders">Study Reminders</span></h2></div>
+      <div class="card form-card">
+        <label class="switch-row"><span data-i18n="dailyReminder">Daily study reminder</span><input type="checkbox" id="reminderToggle" /></label>
+        <label class="fld"><span data-i18n="reminderTime">Reminder time</span><input type="time" id="reminderTime" value="19:00" /></label>
+      </div>
+
+      <div class="section-head"><h2>🗂 <span data-i18n="dataSection">Your Data</span></h2></div>
+      <div class="card form-card">
+        <div class="row-gap">
+          <button class="btn ghost sm" id="exportDataBtn">⬇ <span data-i18n="exportProgress">Export progress</span></button>
+          <button class="btn danger sm" id="resetDataBtn">🗑 <span data-i18n="resetData">Reset all data</span></button>
+        </div>
+        <div class="muted small" style="margin-top:8px">StudyPro v1.0 · Made for Indian competitive exams · <a href="https://github.com/siddhantakakhael-cyber/studypro" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+      <div class="foot-space"></div>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-nav="home"><span class="nav-ico">🏠</span><span class="nav-lab" data-i18n="navHome">Home</span></button>
+    <button class="nav-btn" data-nav="study"><span class="nav-ico">📖</span><span class="nav-lab" data-i18n="navStudy">Study</span></button>
+    <button class="nav-btn" data-nav="test"><span class="nav-ico">📝</span><span class="nav-lab" data-i18n="navTest">Test</span></button>
+    <button class="nav-btn" data-nav="ai"><span class="nav-ico">🤖</span><span class="nav-lab" data-i18n="navAI">AI Teacher</span></button>
+    <button class="nav-btn" data-nav="profile"><span class="nav-ico">👤</span><span class="nav-lab" data-i18n="navProfile">Profile</span></button>
+  </nav>
+
+  <!-- ============ MODALS / OVERLAYS ============ -->
+
+  <!-- Quiz taking overlay -->
+  <div class="overlay hidden" id="quizOverlay" role="dialog" aria-modal="true" aria-label="Quiz">
+    <div class="quiz-shell">
+      <div class="quiz-top">
+        <button class="icon-btn" id="quizExit" aria-label="Exit quiz">✕</button>
+        <div class="quiz-timer" id="quizTimer">⏱ 00:00</div>
+        <div class="quiz-count"><span id="quizIdx">1</span>/<span id="quizTotal">20</span></div>
+      </div>
+      <div class="progress thin"><div class="progress-fill" id="quizProgress" style="width:0%"></div></div>
+      <div class="quiz-body" id="quizBody"></div>
+      <div class="quiz-palette" id="quizPalette"></div>
+      <div class="quiz-nav">
+        <button class="btn ghost" id="quizPrev">‹ Prev</button>
+        <button class="btn ghost" id="quizMark">🔖 <span data-i18n="markForReview">Mark</span></button>
+        <button class="btn ghost" id="quizClear">Clear</button>
+        <button class="btn primary" id="quizNext">Next ›</button>
+        <button class="btn success hidden" id="quizSubmit">Submit ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result overlay -->
+  <div class="overlay hidden" id="resultOverlay" role="dialog" aria-modal="true" aria-label="Result">
+    <div class="quiz-shell">
+      <div class="result-hero">
+        <div class="result-score-ring">
+          <svg viewBox="0 0 120 120" class="ring-svg big"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg gold" id="resultRing"/></svg>
+          <div class="result-score-text"><div class="result-pct" id="resultPct">0%</div><div class="muted small">SCORE</div></div>
+        </div>
+        <div class="result-verdict" id="resultVerdict">Great effort!</div>
+        <div class="result-sub" id="resultSub">+0 points earned</div>
+      </div>
+      <div class="result-stats">
+        <div class="rs correct"><div class="rs-num" id="rsCorrect">0</div><div data-i18n="correct">Correct</div></div>
+        <div class="rs wrong"><div class="rs-num" id="rsWrong">0</div><div data-i18n="wrong">Wrong</div></div>
+        <div class="rs skipped"><div class="rs-num" id="rsSkipped">0</div><div data-i18n="skipped">Skipped</div></div>
+        <div class="rs score"><div class="rs-num" id="rsMarks">0</div><div data-i18n="marks">Marks</div></div>
+      </div>
+      <div class="section-head" style="padding:0 2px"><h2>📊 <span data-i18n="subjectBreakdown">Subject breakdown</span></h2></div>
+      <div id="resultBreakdown" class="subject-perf"></div>
+      <div class="section-head" style="padding:0 2px"><h2>❌ <span data-i18n="mistakesAdded">Mistakes added to notebook</span></h2></div>
+      <div id="resultMistakes" class="muted small" style="padding:0 4px"></div>
+      <div class="quiz-nav">
+        <button class="btn ghost" id="reviewWrongBtn">📖 Review mistakes</button>
+        <button class="btn primary" id="resultCloseBtn">Done ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes reader overlay -->
+  <div class="overlay hidden" id="notesOverlay" role="dialog" aria-modal="true" aria-label="Notes">
+    <div class="quiz-shell notes-shell">
+      <div class="quiz-top">
+        <button class="icon-btn" id="notesClose" aria-label="Close notes">✕</button>
+        <div class="notes-title" id="notesTitle">Chapter</div>
+        <button class="icon-btn" id="notesBookmark" title="Bookmark chapter">🔖</button>
+      </div>
+      <div class="notes-body" id="notesBody"></div>
+      <div class="quiz-nav"><button class="btn success full" id="markChapterDoneBtn">✓ Mark chapter as completed</button></div>
+    </div>
+  </div>
+
+  <!-- Admin panel overlay -->
+  <div class="overlay hidden" id="adminOverlay" role="dialog" aria-modal="true" aria-label="Admin panel">
+    <div class="quiz-shell">
+      <div class="quiz-top">
+        <button class="icon-btn" id="adminClose" aria-label="Close admin">✕</button>
+        <div class="notes-title">⚙️ StudyPro Admin Panel</div>
+        <span style="width:44px"></span>
+      </div>
+      <div class="notes-body">
+        <div class="muted small">Add custom questions to your local question bank (saved on this device). They appear in "Custom Questions" tests. Export JSON to share with other devices.</div>
+        <div class="card form-card" style="margin-top:10px">
+          <label class="fld"><span>Question</span><textarea id="admQuestion" rows="2" placeholder="Type the question (Hindi/English)"></textarea></label>
+          <label class="fld"><span>Option A</span><input id="admA" /></label>
+          <label class="fld"><span>Option B</span><input id="admB" /></label>
+          <label class="fld"><span>Option C</span><input id="admC" /></label>
+          <label class="fld"><span>Option D</span><input id="admD" /></label>
+          <div class="row-gap">
+            <label class="fld" style="flex:1"><span>Correct option</span><select id="admAnswer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+            <label class="fld" style="flex:1"><span>Subject</span><select id="admSubject"></select></label>
+          </div>
+          <label class="fld"><span>Explanation</span><input id="admExplanation" placeholder="Why is this correct?" /></label>
+          <button class="btn primary full" id="admAddBtn">+ Add to question bank</button>
+        </div>
+        <div class="row-gap" style="margin-top:8px">
+          <button class="btn ghost" id="admExportBtn">⬇ Export custom JSON</button>
+          <button class="btn danger" id="admClearBtn">🗑 Clear custom bank</button>
+        </div>
+        <div class="muted small" id="admCountLine" style="margin-top:8px">0 custom questions saved</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vocabulary overlay -->
+  <div class="overlay hidden" id="vocabOverlay" role="dialog" aria-modal="true" aria-label="Vocabulary">
+    <div class="quiz-shell notes-shell">
+      <div class="quiz-top">
+        <button class="icon-btn" id="vocabClose" aria-label="Close vocabulary">✕</button>
+        <div class="notes-title">🔤 Daily Vocabulary</div>
+        <span style="width:44px"></span>
+      </div>
+      <div class="notes-body" id="vocabBody"></div>
+    </div>
+  </div>
+
+  <!-- Mistake notebook overlay -->
+  <div class="overlay hidden" id="mistakeOverlay" role="dialog" aria-modal="true" aria-label="Mistake notebook">
+    <div class="quiz-shell">
+      <div class="quiz-top">
+        <button class="icon-btn" id="mistakeClose" aria-label="Close">✕</button>
+        <div class="notes-title">📕 Mistake Notebook</div>
+        <button class="btn ghost sm" id="mistakeClearBtn">Clear all</button>
+      </div>
+      <div class="notes-body"><div id="mistakeList" class="pyq-list"></div></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

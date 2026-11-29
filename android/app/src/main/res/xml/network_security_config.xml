@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- HTTPS only: content APIs (raw.githubusercontent.com) and user-configured AI endpoints all use TLS -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Local bundled assets load via file:// and are not affected by this config -->
+</network-security-config>

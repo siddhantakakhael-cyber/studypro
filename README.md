@@ -1,1 +1,95 @@
-# studypro
+# StudyPro — AI Smart Study App 🎓
+
+**SSC · Railway · UPSC/State PSC · Banking · Police & Defence** — a complete Android app for Indian competitive exams, built from the *AI Smart Study App* feature plan.
+
+[![Build Android APK](https://github.com/siddhantakakhael-cyber/studypro/actions/workflows/build-apk.yml/badge.svg)](https://github.com/siddhantakakhael-cyber/studypro/actions/workflows/build-apk.yml)
+
+## 📥 Download the APK
+
+Grab `StudyPro-v1.0.0-debug.apk` from the [**Releases**](https://github.com/siddhantakakhael-cyber/studypro/releases) page (or from the latest CI run → *Artifacts*). Install on any Android 7.0+ phone — enable *"Install unknown apps"* when prompted. No Google Play services required.
+
+## ✨ What's inside
+
+| Feature (from spec) | Status |
+|---|---|
+| 🏠 Home Dashboard — daily target ring, exam countdown, motivation, pending chapters | ✅ Built |
+| 📚 Competitive exams — SSC CGL/CHSL/MTS/GD, RRB NTPC/Group D/ALP, UPSC/State PSC, Banking, Police | ✅ Built |
+| 🤖 AI Personal Teacher — doubt chat (offline tutor + optional live LLM), Hindi/English/Hinglish, voice input | ✅ Built |
+| 📖 Study Material — 12 subjects, chapter-wise notes + formulas + important questions | ✅ Built |
+| 📝 Mock Tests — full-length tests, subject-wise, previous-year papers, live timer, **−0.25 negative marking**, result analysis | ✅ Built |
+| 📰 Current Affairs — **live daily sync from PIB / The Hindu / Indian Express / Livemint RSS via content API**, schemes, important days, CA quiz | ✅ Built |
+| 🎓 Previous Year Questions — **80+ solved PYQs (2015–2023) in the PYQ bank API**, filterable by exam/subject/year, search | ✅ Built |
+| 🔁 Smart Learning — daily 20-question challenge, SM-2 spaced repetition, weak-topic detection, bookmarks | ✅ Built |
+| 📊 Progress Report — accuracy, subject-wise bars, 35-day heatmap streak, study points | ✅ Built |
+| 🎮 Gamification — streaks, points, badges, (offline) leaderboard | ✅ Built |
+| 🌐 Language — English ⇄ हिन्दी switch for the whole UI | ✅ Built |
+| 🔔 Reminders — daily study reminder (in-app + browser notifications) | ✅ Built |
+| 🏆 Study Planner / Test Generator / Revision Coach — deterministic AI assistants | ✅ Built |
+| ⚙️ Admin Panel — add custom questions, export/import question bank (JSON) | ✅ Built |
+| ❌ Offline mode — entire app + bundled content snapshot works without internet | ✅ Built |
+| 🎬 Video lectures | ⏳ External free sources only (no proprietary hosting); CTA reserved for v1.1 |
+
+## 🔌 API connection (Current Affairs + PYQs)
+
+The app treats **this repository as its content API** — no API keys, no servers to run:
+
+| API | URL | Refreshed by |
+|---|---|---|
+| Current Affairs | `https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/current-affairs.json` | `.github/workflows/update-current-affairs.yml` — **every day 06:00 IST** from PIB, The Hindu, Indian Express, Livemint RSS |
+| PYQ Bank | `https://raw.githubusercontent.com/siddhantakakhael-cyber/studypro/main/content/pyq.json` | curated (80 questions); app also merges your custom questions |
+
+Both fall back to the **bundled snapshot** inside the APK when offline. Endpoints are configurable in-app: *Profile → API & Content Settings*. The PYQ bank contains real previous-year questions with answers + explanations (`content/pyq.json`).
+
+**Live AI (optional):** *Profile → API & Content Settings → Live AI* — paste any OpenAI-compatible endpoint + key (OpenAI, Groq, OpenRouter, local). Without a key, the AI Teacher uses a built-in offline tutor (polity, history, formulas, grammar, exam strategy). Your key never leaves the device (it's stored in `localStorage`, and is excluded from progress exports).
+
+### Content API schema
+
+`current-affairs.json` → `meta`, `news[]` (auto), `schemes[]` (curated), `importantDays[]` (curated), `quiz[]` (CA quiz).
+`pyq.json` → `meta`, `questions[]` (`id, exam, year, subject, topic, difficulty, question, options[], answer (index), explanation`).
+
+## 🏗️ Architecture
+
+```
+studypro/
+├── web/                  # The app (vanilla ES modules — zero framework, works offline)
+│   ├── index.html        #   5 tabs (Home|Study|Test|AI Teacher|Profile) + overlays
+│   ├── css/style.css     #   navy + saffron design system, light/dark themes
+│   └── js/               #   app.js (router/screens), store.js (state/SM-2/streaks/badges),
+│                         #   api.js (content API + AI client + offline tutor), quiz.js (test engine),
+│                         #   i18n.js (en/hi), data/ (exams, notes, vocab)
+├── content/              # 📡 Public JSON APIs consumed by the app (repo-as-CMS)
+├── scripts/
+│   ├── fetch_current_affairs.py  # stdlib-only RSS aggregator (daily via GH Action)
+│   ├── prepare_assets.sh         # syncs web/ + content/ into the Android shell
+│   └── generate_icons.py         # app icon generator
+├── android/              # Native shell: Java + WebView, ZERO third-party dependencies
+│   └── app/src/main/…    #   MainActivity.java, mipmap icons, splash, network-security-config
+└── .github/workflows/
+    ├── build-apk.yml             # assembles + verifies the APK, uploads artifact
+    └── update-current-affairs.yml# cron: daily 06:00 IST content sync
+```
+
+Why a WebView shell? The entire product logic lives in the web app (single source of truth, testable, updatable), and the APK is a thin, dependency-free native container — which is exactly why CI can build it with zero npm/gradle dependency risk.
+
+## 🛠️ Build it yourself
+
+**Cloud (no toolchain needed):** push to any branch → *Actions → Build Android APK* → download the `StudyPro-APK` artifact. Or locally:
+
+```bash
+bash scripts/prepare_assets.sh          # sync web + content into android assets
+cd android
+gradle :app:assembleDebug               # needs JDK 17 + Android SDK (platform 34)
+# → app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Web preview:** serve the repo root, e.g. `python3 -m http.server 8080`, open `http://localhost:8080/web/` (content is read from `/content/` — run `scripts/prepare_assets.sh` and open `android/app/src/main/assets/` instead if you want the exact APK bundle).
+
+**Daily content sync test:** `python3 scripts/fetch_current_affairs.py` (requires network access to the RSS feeds; in this sandbox the feeds are unreachable, so the committed snapshot is the seed).
+
+## ⚠️ Honest limitations
+
+- The leaderboard is an **offline estimate** against fixed aspirant profiles (no server backend yet).
+- Notifications fire **while the app/web is open** (or via the browser) — not as background push. For true background push you'd need FCM + a backend.
+- "Previous Year Papers" filter to the PYQs banked in `content/pyq.json` (80 tagged questions); expand the bank by editing that file or via the Admin panel import.
+- Debug APK is self-signed for sideloading. For Play Store, configure a release keystore in `android/app/build.gradle`.
+- Current-affairs *news* items are only as fresh as the last scheduled sync; schemes/important-days revision packs are curated and always available offline.
