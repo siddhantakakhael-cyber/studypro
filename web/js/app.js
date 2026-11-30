@@ -1,7 +1,7 @@
 // StudyPro — app boot, router and all screens
 import { store } from './store.js';
 import { applyI18n } from './i18n.js';
-import { getCurrentAffairs, getPYQs, askAI, aiIsLive, classifyQuestion, clearAICache, aiCacheSize } from './api.js';
+import { getCurrentAffairs, getPYQs, askAI, aiIsLive, classifyQuestion, clearAICache, aiCacheSize, testAIConnection } from './api.js';
 import { EXAMS, SUBJECTS } from './data/exams.js';
 import { NOTES } from './data/notes.js';
 import { VOCAB, MOTIVATION } from './data/vocab.js';
@@ -419,7 +419,14 @@ async function sendChat(text) {
     state.chatHistory.push({ role: 'assistant', content: answer });
   } catch (e) {
     typing.classList.remove('typing');
-    typing.innerHTML = `⚠️ AI API failed (${escapeHTML(e.message)}). Check Profile → API Settings, or remove the key to use the offline tutor.`;
+    const msg = String(e && e.message || e);
+    let hint = '';
+    if (/HTTP 401/.test(msg)) hint = ' — your key is wrong or expired. Get a fresh one at openrouter.ai';
+    else if (/HTTP 402/.test(msg)) hint = ' — OpenRouter says no credits. Free models still need a valid key; check openrouter.ai/credits';
+    else if (/HTTP 404/.test(msg)) hint = ' — that model id was not found. Try default free model: meta-llama/llama-3.3-70b-instruct:free';
+    else if (/HTTP 429/.test(msg)) hint = ' — rate limited. Free models are limited; wait a minute or swap model in Profile → API Settings';
+    else if (/HTTP 0|Failed to fetch|NetworkError/i.test(msg)) hint = ' — network problem. Check internet, or remove key to use the offline tutor';
+    typing.innerHTML = `⚠️ AI API failed (${escapeHTML(msg)})${escapeHTML(hint) ? '<br><span class="muted small">' + escapeHTML(hint) + '</span>' : ''}<br><span class="muted small">Tip: Profile → API & Content Settings → 🔌 Test connection to see the exact reason.</span>`;
   }
 }
 
@@ -654,6 +661,31 @@ async function boot() {
   const ep = store.state.endpoints;
   const bind = (id, key) => $(id).addEventListener('change', (e) => { ep[key] = e.target.value.trim(); store.save(); if (key === 'aiKey' || key === 'aiBase' || key === 'aiModel') renderAIStatus(); });
   bind('#caEndpoint', 'ca'); bind('#pyqEndpoint', 'pyq'); bind('#aiEndpoint', 'aiBase'); bind('#aiKey', 'aiKey'); bind('#aiModel', 'aiModel');
+  // save the key instantly as the user types/pastes it (change fires only on blur)
+  $('#aiKey').addEventListener('input', (e) => { ep.aiKey = e.target.value.trim(); store.save(); renderAIStatus(); });
+  $('#testAiBtn').addEventListener('click', async () => {
+    const note = $('#aiTestResult');
+    if (!aiIsLive()) { note.textContent = '⚠️ Paste your OpenRouter key first, then tap Test.'; note.style.color = 'var(--accent)'; return; }
+    const btn = $('#testAiBtn');
+    const orig = btn.textContent;
+    btn.disabled = true; btn.textContent = '🔌 Testing…';
+    note.textContent = 'Contacting ' + (ep.aiBase || 'https://openrouter.ai/api/v1') + ' …'; note.style.color = 'var(--text-soft)';
+    const out = await testAIConnection();
+    if (out.ok) {
+      note.textContent = `✅ Connected — ${out.model} responded (${out.detail}). Live AI is ready.`;
+      note.style.color = '#166534';
+    } else {
+      let hint = '';
+      if (out.status === 401) hint = ' → key galat hai ya expire ho gayi — openrouter.ai par naya key banayein';
+      else if (out.status === 402) hint = ' → OpenRouter par credits/allowed usage check karein (free models bhi key se bind hote hain)';
+      else if (out.status === 404) hint = ' → model id galat hai — meta-llama/llama-3.3-70b-instruct:free try karein';
+      else if (out.status === 429) hint = ' → rate limit — thodi der baad try karein ya model badlein';
+      else if (out.status === 0) hint = ' → network problem — internet check karein';
+      note.textContent = `❌ Failed (${out.status || 'network'}): ${out.detail.slice(0, 160)}${hint}`;
+      note.style.color = '#b91c1c';
+    }
+    btn.disabled = false; btn.textContent = orig;
+  });
   $('#resetApiBtn').addEventListener('click', () => {
     store.state.endpoints = {
       ...store.state.endpoints,

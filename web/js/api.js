@@ -61,6 +61,32 @@ export function clearAICache() { const n = aiCacheSize(); try { localStorage.rem
 
 export function aiIsLive() { return !!(store.state.endpoints.aiKey || '').trim(); }
 
+// One-tap diagnostics for Profile → API Settings. Returns {ok, status, detail, model}.
+export async function testAIConnection() {
+  const ep = store.state.endpoints;
+  const model = ep.aiModel || 'meta-llama/llama-3.3-70b-instruct:free';
+  const endpoint = `${ep.aiBase.replace(/\/+$/, '')}/chat/completions`;
+  const t0 = Date.now();
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${(ep.aiKey || '').trim()}`,
+        'HTTP-Referer': 'https://github.com/siddhantakakhael-cyber/studypro',
+        'X-Title': 'StudyPro AI Smart Study',
+      },
+      body: JSON.stringify({ model, max_tokens: 1, messages: [{ role: 'user', content: 'ping' }] }),
+    });
+    let detail = '';
+    try { detail = (await res.text()).slice(0, 300); } catch { /* ignore */ }
+    if (res.ok) return { ok: true, status: res.status, detail: `Model responded in ${Date.now() - t0} ms`, model };
+    return { ok: false, status: res.status, detail, model };
+  } catch (e) {
+    return { ok: false, status: 0, detail: String(e && e.message || e), model };
+  }
+}
+
 export async function askAI(userText, history = [], opts = {}) {
   const ep = store.state.endpoints;
   const useWeb = opts.webSearch ?? !!store.state.profile.webSearch;
@@ -82,7 +108,7 @@ export async function askAI(userText, history = [], opts = {}) {
         'Authorization': `Bearer ${ep.aiKey}`,
         // OpenRouter ranking headers (harmless on other OpenAI-compatible APIs)
         'HTTP-Referer': 'https://github.com/siddhantakakhael-cyber/studypro',
-        'X-Title': 'StudyPro — AI Smart Study',
+        'X-Title': 'StudyPro AI Smart Study',
       },
       body: JSON.stringify({ model, messages: msgs, temperature: 0.4, max_tokens: 700 }),
     });
@@ -117,7 +143,7 @@ export async function classifyQuestion(qText) {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${ep.aiKey}`,
-        'X-Title': 'StudyPro — AI Smart Study',
+        'X-Title': 'StudyPro AI Smart Study',
       },
       body: JSON.stringify({
         model: ep.aiModel || 'meta-llama/llama-3.3-70b-instruct:free',
