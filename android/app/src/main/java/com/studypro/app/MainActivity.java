@@ -31,17 +31,21 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Edge-to-edge navy chrome
+        // Edge-to-edge white chrome (matches the flat white theme)
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#060D22"));
-        window.setNavigationBarColor(Color.parseColor("#060D22"));
+        window.setStatusBarColor(Color.parseColor("#FFFFFF"));
+        window.setNavigationBarColor(Color.parseColor("#FFFFFF"));
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        }
 
         webView = new WebView(this);
         webView.setId(View.generateViewId());
         configureWebView(webView);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#060D22"));
+        root.setBackgroundColor(Color.parseColor("#FFFFFF"));
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
@@ -71,6 +75,11 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);   // HTTP cache for API sync
         s.setAllowFileAccess(true);                 // bundled assets
+        // The app ships as file:///android_asset/index.html. ES modules and
+        // fetch() of bundled JSON are blocked on file:// origins unless these
+        // are enabled — without them the app boots to a blank screen.
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -80,7 +89,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setUserAgentString(s.getUserAgentString() + " StudyPro/1.0 (Android)");
 
-        wv.setBackgroundColor(Color.parseColor("#060D22"));
+        wv.setBackgroundColor(Color.parseColor("#FFFFFF"));
         wv.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture,
@@ -139,7 +148,7 @@ public class MainActivity extends Activity {
             if (request.isForMainFrame()) {
                 view.loadDataWithBaseURL(null,
                         "<html><head><meta name='viewport' content='width=device-width'></head>"
-                                + "<body style='background:#060D22;color:#FFD54F;font-family:sans-serif;text-align:center;padding:48px 24px'>"
+                                + "<body style='background:#ffffff;color:#c2410c;font-family:sans-serif;text-align:center;padding:48px 24px'>"
                                 + "<h2>StudyPro</h2><p>App assets failed to load. Please reinstall the APK.</p></body></html>",
                         "text/html", "utf-8", null);
             }
