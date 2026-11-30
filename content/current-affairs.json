@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "StudyPro Current Affairs API",
+    "description": "Daily current affairs for SSC, Railway, UPSC, Banking and Police exams. News items are refreshed automatically every day at 06:00 IST by the update-current-affairs GitHub Action; static revision material (schemes, important days) is curated.",
+    "version": "1.0.0",
+    "updated": "2026-11-29T00:00:00+05:30",
+    "language": ["en", "hi"]
+  },
+  "news": [
+    {
+      "id": "seed-1",
+      "title": "Live news feed connects on first sync — tap Refresh in the Current Affairs tab to load today's headlines from the daily API update.",
+      "summary": "This app pulls current affairs from its content API (content/current-affairs.json), which is rebuilt every morning from PIB, The Hindu, Indian Express, Livemint and The Hindu Sport RSS feeds by a scheduled GitHub Action. Offline, the curated schemes and important-days revision packs below always work.",
+      "source": "StudyPro Content API",
+      "category": "info",
+      "published": "2026-11-29T00:00:00+05:30",
+      "url": "https://github.com/siddhantakakhael-cyber/studypro/blob/main/content/current-affairs.json"
+    }
+  ],
+  "schemes": [
+    {"id": "sch-1", "name": "PM-KISAN (प्रधानमंत्री किसान सम्मान निधि)", "launched": "24 February 2019", "ministry": "Ministry of Agriculture & Farmers Welfare", "benefit": "₹6,000 per year to eligible farmer families, in three equal instalments of ₹2,000 directly into bank accounts (DBT).", "mode": "Direct Benefit Transfer", "examTag": "SSC CGL 2021, CHSL 2022, RRB NTPC 2022"},
+    {"id": "sch-2", "name": "Ayushman Bharat PM-JAY (आयुष्मान भारत)", "launched": "23 September 2018", "ministry": "Ministry of Health & Family Welfare", "benefit": "Free health cover of ₹5 lakh per family per year for secondary & tertiary hospitalisation; world's largest government-funded health scheme.", "mode": "Cashless at empanelled hospitals", "examTag": "SSC CGL 2019, Banking PO 2021, RRB NTPC 2021"},
+    {"id": "sch-3", "name": "Pradhan Mantri Awas Yojana (PMAY – ग्रामीण/शहरी)", "launched": "2015 (Gramin) / 25 June 2015 (Urban)", "ministry": "Ministry of Rural Development / Housing & Urban Affairs", "benefit": "Financial assistance for constructing pucca houses — ₹1.20 lakh (plain areas) and ₹1.30 lakh (hilly/IAP districts); interest subsidy on home loans under CLSS.", "mode": "Subsidy + Indira Awas replacement", "examTag": "SSC CHSL 2021, Banking Clerk 2022"},
+    {"id": "sch-4", "name": "Pradhan Mantri Mudra Yojana (PMMY)", "launched": "8 April 2015", "ministry": "Ministry of Finance", "benefit": "Collateral-free loans up to ₹10/20 lakh to micro & small enterprises — Shishu (≤₹50,000), Kishor (≤₹5 lakh), Tarun (≤₹10 lakh, now Tarun+ up to ₹20 lakh).", "mode": "Banks / NBFCs / MFIs", "examTag": "Banking PO 2019, SSC CGL 2020"},
+    {"id": "sch-5", "name": "Pradhan Mantri Jan Dhan Yojana (PMJDY)", "launched": "28 August 2014", "ministry": "Ministry of Finance (DFS)", "benefit": "Zero-balance bank accounts with RuPay debit card, ₹2 lakh accident insurance and ₹30,000 life cover (RuPay card holders).", "mode": "Bank accounts + DBT backbone", "examTag": "SSC CGL 2018, RRB Group D 2018"},
+    {"id": "sch-6", "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)", "launched": "13 January 2016", "ministry": "Ministry of Agriculture & Farmers Welfare", "benefit": "Crop insurance at very low premium — 2% for kharif, 1.5% for rabi, 5% for annual commercial/horticulture crops; rest paid by Centre + State governments.", "mode": "Insurance through notified insurers", "examTag": "SSC CHSL 2020, RRB ALP 2019"},
+    {"id": "sch-7", "name": "Atal Pension Yojana (APY)", "launched": "9 May 2015", "ministry": "Ministry of Finance (PFRDA)", "benefit": "Guaranteed pension of ₹1,000–₹5,000 per month after 60 years of age for unorganised-sector workers contributing monthly.", "mode": "Pension fund via banks/post office", "examTag": "Banking Clerk 2021, SSC MTS 2022"},
+    {"id": "sch-8", "name": "Beti Bachao Beti Padhao", "launched": "22 January 2015", "ministry": "Ministry of WCD + Health + Education (joint)", "benefit": "Improves child sex ratio & girls' education; flagship of women empowerment, launched from Panipat, Haryana.", "mode": "Awareness + convergent action", "examTag": "SSC CGL 2017, RRB NTPC 2016"},
+    {"id": "sch-9", "name": "Swachh Bharat Mission", "launched": "2 October 2014", "ministry": "Ministry of Jal Shakti / Housing & Urban Affairs", "benefit": "Universal sanitation — 100 million+ toilets built; ODF (Open Defecation Free) India target on Gandhi Jayanti.", "mode": "Community-led sanitation campaign", "examTag": "SSC CGL 2018, CHSL 2019"},
+    {"id": "sch-10", "name": "PM Garib Kalyan Anna Yojana (PMGKAY)", "launched": "30 March 2020", "ministry": "Ministry of Consumer Affairs, Food & Public Distribution", "benefit": "Free 5 kg foodgrain per month per person (above NFSA entitlement) for poor households; world's largest food security net.", "mode": "Free ration via PDS", "examTag": "RRB NTPC 2021, Banking PO 2020"}
+  ],
+  "importantDays": [
+    {"id": "day-1", "day": "26 November", "name": "Constitution Day (Samvidhan Divas)", "fact": "Constitution adopted on 26 Nov 1949; celebrated since 2015."},
+    {"id": "day-2", "day": "26 January", "name": "Republic Day", "fact": "Constitution came into force on 26 January 1950."},
+    {"id": "day-3", "day": "15 August", "name": "Independence Day", "fact": "India became independent on 15 August 1947."},
+    {"id": "day-4", "day": "28 February", "name": "National Science Day", "fact": "Marks C.V. Raman's discovery of the Raman Effect (1928)."},
+    {"id": "day-5", "day": "21 June", "name": "International Yoga Day", "fact": "Summer solstice; first celebrated 21 June 2015."},
+    {"id": "day-6", "day": "5 June", "name": "World Environment Day", "fact": "UN day since 1974; global host cities rotate yearly."},
+    {"id": "day-7", "day": "12 January", "name": "National Youth Day", "fact": "Birthday of Swami Vivekananda (born 1863)."},
+    {"id": "day-8", "day": "23 March", "name": "Shaheed Diwas (Martyrs' Day)", "fact": "Bhagat Singh, Rajguru and Sukhdev hanged on 23 March 1931."},
+    {"id": "day-9", "day": "10 December", "name": "Human Rights Day", "fact": "UN adopted the Universal Declaration of Human Rights on 10 Dec 1948."},
+    {"id": "day-10", "day": "1 December", "name": "World AIDS Day", "fact": "First observed in 1988; theme announced annually by UNAIDS."},
+    {"id": "day-11", "day": "8 September", "name": "International Literacy Day", "fact": "UNESCO day since 1966 promoting literacy as a human right."},
+    {"id": "day-12", "day": "20 August", "name": "Sadbhavna Diwas", "fact": "Birth anniversary of former PM Rajiv Gandhi; communal harmony day."}
+  ],
+  "quiz": [
+    {"id": "caq-1", "question": "Constitution Day (Samvidhan Divas) is celebrated on —", "options": ["26 January", "26 November", "15 August", "9 December"], "answer": 1, "explanation": "The Constitution was adopted on 26 November 1949; celebrated as Samvidhan Divas since 2015."},
+    {"id": "caq-2", "question": "Under PM-KISAN, each instalment transferred is —", "options": ["₹1,000", "₹1,500", "₹2,000", "₹4,000"], "answer": 2, "explanation": "₹6,000 per year in three instalments of ₹2,000 each via DBT."},
+    {"id": "caq-3", "question": "Ayushman Bharat PM-JAY provides health cover of —", "options": ["₹2 lakh", "₹3 lakh", "₹5 lakh", "₹10 lakh"], "answer": 2, "explanation": "₹5 lakh per family per year for secondary and tertiary care."},
+    {"id": "caq-4", "question": "National Science Day marks the discovery of —", "options": ["The Higgs boson", "Raman Effect", "Penicillin", "Gravity"], "answer": 1, "explanation": "C.V. Raman discovered the Raman Effect on 28 February 1928; National Science Day is observed on the same date."},
+    {"id": "caq-5", "question": "Swachh Bharat Mission was launched on —", "options": ["15 August 2014", "2 October 2014", "26 January 2015", "5 June 2015"], "answer": 1, "explanation": "Launched on Gandhi Jayanti, 2 October 2014, in Rajghat, New Delhi."},
+    {"id": "caq-6", "question": "Pradhan Mantri Mudra Yojana offers loans up to —", "options": ["₹1 lakh", "₹5 lakh", "₹10 lakh", "₹50 lakh"], "answer": 2, "explanation": "PMMY offers collateral-free loans up to ₹10 lakh (Shishu/Kishor/Tarun categories)."},
+    {"id": "caq-7", "question": "Pradhan Mantri Jan Dhan Yojana accounts were launched on —", "options": ["28 August 2014", "2 October 2014", "1 July 2015", "15 August 2014"], "answer": 0, "explanation": "PMJDY was launched on 28 August 2014 to provide universal banking access."},
+    {"id": "caq-8", "question": "Beti Bachao Beti Padhao was launched from —", "options": ["New Delhi", "Panipat, Haryana", "Jaipur, Rajasthan", "Patna, Bihar"], "answer": 1, "explanation": "Launched on 22 January 2015 from Panipat, Haryana to address the declining child sex ratio."},
+    {"id": "caq-9", "question": "PM Fasal Bima Yojana premium for kharif crops is —", "options": ["1.5%", "2%", "3%", "5%"], "answer": 1, "explanation": "Farmers pay only 2% for kharif and 1.5% for rabi crops; the rest is shared by Centre and States."},
+    {"id": "caq-10", "question": "Atal Pension Yojana guarantees a minimum monthly pension of —", "options": ["₹500", "₹1,000", "₹2,000", "₹5,000"], "answer": 1, "explanation": "APY guarantees ₹1,000–₹5,000 per month after 60 years based on contribution age and amount."},
+    {"id": "caq-11", "question": "International Yoga Day is observed on —", "options": ["21 March", "5 June", "21 June", "12 August"], "answer": 2, "explanation": "21 June — the summer solstice; first International Yoga Day was observed in 2015."},
+    {"id": "caq-12", "question": "PM Awas Yojana (Gramin) assistance in plain areas is —", "options": ["₹70,000", "₹1.20 lakh", "₹1.30 lakh", "₹2 lakh"], "answer": 1, "explanation": "₹1.20 lakh in plain areas and ₹1.30 lakh in hilly/IAP districts under PMAY-Gramin."}
+  ]
+}

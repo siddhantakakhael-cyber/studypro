@@ -1,0 +1,14 @@
+# Generated Android assets (recreated by scripts/prepare_assets.sh in CI)
+android/app/src/main/assets/
+# Android build outputs
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+# Release artifacts
+dist/
+*.apk
+# OS / editor
+.DS_Store
+node_modules/
+__pycache__/
