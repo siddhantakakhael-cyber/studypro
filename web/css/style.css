@@ -356,3 +356,101 @@ body {
 .nav-lab { font-size:.58rem; font-weight:700; letter-spacing:.3px; }
 .nav-btn.active { color:var(--accent); border-top-color: var(--accent); }
 .nav-btn.active .nav-ico { filter:none; }
+
+/* ============================================================
+   v2 Design polish — flat white, calm, accessibly tactile.
+   (Appended layer: refines tokens, focus states, micro-interactions.
+    No layout/id/class contract changes.)
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 14px rgba(16, 24, 40, .05);
+  --shadow-md: 0 2px 4px rgba(16, 24, 40, .07), 0 10px 28px rgba(16, 24, 40, .09);
+  --focus: 0 0 0 3px rgba(194, 65, 12, .14);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+}
+::selection { background: #fde3d3; color: #7c2d12; }
+
+/* Keyboard focus — visible, saffron, consistent everywhere */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Thin neutral scrollbars (desktop) */
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #d3d7de; border-radius: 3px; }
+* { scrollbar-width: thin; scrollbar-color: #d3d7de transparent; }
+
+/* Smoother elevation without noise */
+.card { box-shadow: var(--shadow-sm); }
+.hero { padding: 16px; }
+.brand-logo { width: 42px; height: 42px; border-radius: 11px; }
+.brand-tag { font-size: .55rem; letter-spacing: 1.6px; opacity: .85; }
+
+/* Tactile-but-flat interactions */
+.btn, .chip-btn, .icon-btn, .exam-chip, .subject-chip, .mini-btn, .quick-item, .mock-item, .pending-item, .ca-item, .subject-card, .pyq-item, .tab, .nav-btn, .stepper button, .pal-btn {
+  transition: transform .14s ease, background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.btn:active { transform: scale(.97); filter: none; background: var(--accent-strong); }
+.btn.ghost:active { background: var(--surface-2); transform: scale(.97); }
+.btn.success:active { transform: scale(.97); background: #166534; }
+.btn.danger:active { transform: scale(.97); background: #fbd9d9; }
+.chip-btn:active, .exam-chip:active, .subject-chip:active, .mini-btn:active, .icon-btn:active { transform: scale(.95); }
+.mock-item:active, .subject-card:active, .quick-item:active, .ca-item:active { transform: scale(.985); }
+
+/* Inputs get a calm saffron focus ring + caret */
+.fld input:focus, .fld select:focus, .fld textarea:focus,
+.filter-bar input:focus, .filter-bar select:focus, .chat-inputbar input:focus, .name-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.fld input, .fld select, .fld textarea, .filter-bar input[type=search], .filter-bar select, .chat-inputbar input { caret-color: var(--accent); }
+
+/* Countdown boxes: numbers pop with tabular figures */
+.cd-box { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.cd-num { letter-spacing: .5px; }
+
+/* Bottom nav: soft pill under the active icon instead of a hard top border */
+.nav-btn { border-top: none; padding: 6px 4px calc(6px); gap: 2px; }
+.nav-ico { opacity: .45; filter: none; font-size: 1.15rem; padding: 2px 14px; border-radius: 999px; line-height: 1.5; }
+.nav-btn.active { color: var(--accent); border-top: none; }
+.nav-btn.active .nav-ico { opacity: 1; background: var(--accent-soft); }
+.nav-lab { font-size: .6rem; letter-spacing: .2px; }
+
+/* Daily 20 CTA + mock numbers feel intentional */
+.quiz-cta-badge, .mock-num, .avatar { box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+
+/* Stat cards: quiet top accent for hierarchy */
+.stat-card { border-top: 3px solid var(--accent-soft); }
+.coach-stat { border-top: 3px solid var(--blue-soft); }
+
+/* Leaderboard top-3 ranks get circular medal look */
+.lb-rank { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.lb-row:nth-child(1) .lb-rank { background: #fdeeda; }
+.lb-row:nth-child(2) .lb-rank { background: #eef0f3; }
+.lb-row:nth-child(3) .lb-rank { background: #f7e9dd; }
+
+/* Chat bubbles slightly softer */
+.msg { border-radius: 14px; }
+.msg.ai { box-shadow: var(--shadow-sm); }
+.typing-dot { color: var(--muted); }
+
+/* Desktop: give the phone a calmer, more elegant frame */
+@media (min-width: 500px) {
+  body { padding: 26px 0; }
+  #phone { height: calc(100vh - 52px); height: calc(100dvh - 52px); border-radius: 30px; border: 1px solid #d8dbe1; box-shadow: 0 30px 80px rgba(16, 24, 40, .28), 0 2px 6px rgba(16, 24, 40, .12); }
+}
+
+/* Motion: respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
