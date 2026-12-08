@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- HTTPS only: content APIs (raw.githubusercontent.com) and user-configured AI endpoints all use TLS -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Loopback-only cleartext exception: lets the hidden dev console talk to
+         `opencode serve` running on THIS device (Termux/Ubuntu). Remote hosts stay TLS-only. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+    <!-- Local bundled assets load via file:// and are not affected by this config -->
+</network-security-config>

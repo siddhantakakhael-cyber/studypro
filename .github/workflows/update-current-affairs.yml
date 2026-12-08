@@ -1,0 +1,44 @@
+name: Update Current Affairs API
+
+# Rebuilds content/current-affairs.json every day at 06:00 IST (00:30 UTC)
+# from PIB, The Hindu, Indian Express and Livemint RSS feeds.
+# The StudyPro app reads this file as its content API.
+
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Fetch & commit current affairs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Aggregate RSS feeds into content/current-affairs.json
+        run: python3 scripts/fetch_current_affairs.py
+
+      - name: Validate JSON
+        run: python3 -c "import json; d=json.load(open('content/current-affairs.json')); assert d['news'], 'news empty'; print('OK:', len(d['news']), 'items, updated', d['meta']['updated'])"
+
+      - name: Commit updated API snapshot
+        run: |
+          if git diff --quiet content/current-affairs.json; then
+            echo "No changes — nothing to commit"
+            exit 0
+          fi
+          git config user.name "studypro-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add content/current-affairs.json
+          git commit -m "chore(content): daily current affairs sync $(date -u +%Y-%m-%d)"
+          git push

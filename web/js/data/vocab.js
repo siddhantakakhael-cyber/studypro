@@ -1,0 +1,33 @@
+// Daily vocabulary (exam-oriented, English + Hindi meanings)
+export const VOCAB = [
+  { word: 'Ephemeral', meaning: 'Lasting for a very short time', hindi: 'क्षणभंगुर', example: 'Fame is ephemeral — study for what lasts: knowledge.' },
+  { word: 'Pragmatic', meaning: 'Practical rather than idealistic', hindi: 'व्यावहारिक', example: 'A pragmatic approach: solve 50 questions daily, not 500 weekly.' },
+  { word: 'Meticulous', meaning: 'Showing great attention to detail', hindi: 'सूक्ष्मतम / सावधानीपूर्वक', example: 'Meticulous revision is the secret of top rankers.' },
+  { word: 'Resilient', meaning: 'Able to recover quickly from difficulty', hindi: 'लचीला / दृढ़', example: 'Every failure made you resilient — bounce back stronger.' },
+  { word: 'Candidate', meaning: 'A person who applies for a job or contests an election', hindi: 'उम्मीदवार', example: 'A serious candidate revises his mistakes notebook weekly.' },
+  { word: 'Verdict', meaning: 'An official decision; opinion', hindi: 'निर्णय / फैसला', example: 'Result day ka verdict sirf practice se tay hota hai.' },
+  { word: 'Diligent', meaning: 'Hard-working and careful', hindi: 'परिश्रमी / मेहनती', example: 'Diligent students revise before they forget.' },
+  { word: 'Ambiguous', meaning: 'Open to more than one interpretation', hindi: 'अस्पष्ट / दोअर्थी', example: 'Ambiguous questions cost marks — read every option twice.' },
+  { word: 'Benevolent', meaning: 'Kind and generous', hindi: 'परोपकारी / दयालु', example: 'State governments run benevolent schemes for farmers.' },
+  { word: 'Comprehensive', meaning: 'Including all or nearly all elements', hindi: 'व्यापक / समग्र', example: 'A comprehensive mock test mirrors the real exam.' },
+  { word: 'Incentive', meaning: 'Something that motivates action', hindi: 'प्रोत्साहन', example: 'Streak badges are a strong incentive to study daily.' },
+  { word: 'Arbitrary', meaning: 'Based on random choice, not reason', hindi: 'मनमाना', example: 'Do not make arbitrary guesses — use elimination first.' },
+  { word: 'Scrutiny', meaning: 'Critical observation or examination', hindi: 'गहन जाँच', example: 'Answer keys are released after strict scrutiny of responses.' },
+  { word: 'Exemplary', meaning: 'Serving as a desirable model', hindi: 'अनुकरणीय', example: 'Exemplary time management wins the exam hall.' },
+];
+export const MOTIVATION = [
+  { q: 'Success is the sum of small efforts, repeated day in and day out.', a: 'Robert Collier' },
+  { q: 'Discipline is choosing between what you want now and what you want most.', a: 'Abraham Lincoln' },
+  { q: 'The future depends on what you do today.', a: 'Mahatma Gandhi' },
+  { q: 'Arise, awake, and stop not till the goal is reached.', a: 'Swami Vivekananda' },
+  { q: 'It always seems impossible until it is done.', a: 'Nelson Mandela' },
+  { q: 'Do or do not — there is no try.', a: 'Yoda' },
+  { q: 'Hard work beats talent when talent does not work hard.', a: 'Tim Notke' },
+  { q: 'One percent better every day = 37 times better in a year.', a: 'Habit math' },
+  { q: 'Your rank is decided on the days you study when you do not feel like it.', a: 'StudyPro' },
+  { q: 'Dream is not that which you see in sleep, it is that which does not let you sleep.', a: 'A.P.J. Abdul Kalam' },
+  { q: 'Either you run the day or the day runs you.', a: 'Jim Rohn' },
+  { q: 'Small daily improvements are the key to staggering long-term results.', a: 'Robin Sharma' },
+  { q: 'The exam rewards those who revise, not those who read the most.', a: 'StudyPro' },
+  { q: 'Consistency beats intensity. Two hours daily > twelve hours once a week.', a: 'StudyPro' },
+];
