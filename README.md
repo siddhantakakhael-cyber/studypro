@@ -91,6 +91,33 @@ gradle :app:assembleDebug               # needs JDK 17 + Android SDK (platform 3
 
 **Daily content sync test:** `python3 scripts/fetch_current_affairs.py` (requires network access to the RSS feeds; in this sandbox the feeds are unreachable, so the committed snapshot is the seed).
 
+## 🔧 Hidden Dev Console (OpenCode bridge)
+
+StudyPro has an undocumented power tool for you: a **hidden terminal** that talks to a **real OpenCode** (the open-source AI coding agent) running on *your* machine — the APK itself ships **zero** OpenCode and **no** credentials.
+
+**Unlock it:** tap the `AI SMART STUDY` brand tag **7 times** (within 2.5 s). The console opens. 7 taps again (or `/lock`) hides and locks it. Same gesture as Android's developer-options trick.
+
+**What it does once bridged** (`/help` inside):
+- sends anything you type to your OpenCode **build** or **plan** agent (`/plan fix the bug`, `/build add a test`) and waits for the full answer in the terminal,
+- `/ping` — health check your server, `/config` — point at it, `/dir` — scope the agent to a project path, `/session new|list`,
+- plus genuinely useful **local** commands that work fully offline: `stats`, `streak`, `pyq <keyword>` (searches the 126 real PYQs), `cache` / `cache clear`, `mistakes`.
+
+**Run OpenCode on the same phone (Termux → Ubuntu → OpenCode):**
+```bash
+# inside Termux (F-Droid build)
+pkg install proot-distro && proot-distro install ubuntu
+proot-distro login ubuntu
+apt update && apt install -y curl nodejs npm
+npm i -g opencode-ai
+export OPENCODE_SERVER_PASSWORD='pick-a-strong-password'
+opencode serve --port 4096 --hostname 127.0.0.1
+```
+Then in StudyPro: 7 taps on the brand tag → `/config http://127.0.0.1:4096 opencode pick-a-strong-password` → `/ping` → done. The app may now hold a real agent session with your code open on your phone. (Loopback HTTP is allowed for 127.0.0.1/localhost only; everything else stays TLS.)
+
+**Or on your PC/Linux/Mac:** `export OPENCODE_SERVER_PASSWORD=…; opencode serve --port 4096` and point `/config` at it (e.g. an SSH tunnel to `127.0.0.1:4096` — plain HTTP to LAN IPs is deliberately blocked by the app's network-security config).
+
+⚠️ **Read before using:** the OpenCode **build** agent can edit files and run shell commands with your user rights — that's the point of it. Keep the server on `127.0.0.1`, always set `OPENCODE_SERVER_PASSWORD` (without it the server has no auth at all), and never expose port 4096 to the internet. The password lives only in the app's localStorage on your device; `/lock` hides the console but does not wipe the bridge config (`/config` to see/change it). This feature exists for your own dev machine — it is not a way to make the app phone home, and it is never required for studying.
+
 ## ⚠️ Honest limitations
 
 - The leaderboard is an **offline estimate** against fixed aspirant profiles (no server backend yet).

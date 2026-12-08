@@ -6,6 +6,7 @@ import { EXAMS, SUBJECTS } from './data/exams.js';
 import { NOTES } from './data/notes.js';
 import { VOCAB, MOTIVATION } from './data/vocab.js';
 import { startQuiz, wireQuizChrome, escapeHTML } from './quiz.js';
+import { initDevConsole } from './devconsole.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -748,6 +749,9 @@ async function boot() {
   $('#mistakeClearBtn').addEventListener('click', () => { if (confirm('Clear the entire mistake notebook?')) { store.clearMistakes(); renderMistakes(); renderHome(); } });
   $('#vocabClose').addEventListener('click', () => $('#vocabOverlay').classList.add('hidden'));
 
+  // hidden dev console (OpenCode bridge) — wires the 7-tap unlock gesture itself
+  initDevConsole();
+
   // init dynamic content
   initChat();
   tickCountdown();
@@ -849,6 +853,6 @@ function addCustomQuestion() {
 }
 
 // expose for debugging in console
-window.StudyPro = { store };
+window.StudyPro = { store, get pyqs() { return state.pyqs; } };
 
 boot().catch(err => { console.error(err); toast('Startup hiccup — content partially loaded'); });

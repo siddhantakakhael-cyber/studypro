@@ -491,6 +491,23 @@
     </div>
   </div>
 
+  <!-- Hidden dev console (unlock: 7 taps on the brand tag) — OpenCode bridge, no secrets shipped in the APK -->
+  <div class="overlay hidden" id="devConsole" role="dialog" aria-modal="true" aria-label="Developer console">
+    <div class="dev-shell">
+      <div class="dev-top">
+        <span class="dev-dot"></span><span class="dev-dot"></span><span class="dev-dot"></span>
+        <div class="dev-title">STUDYPRO DEV CONSOLE · OpenCode bridge</div>
+        <button class="dev-lock" id="devClose" aria-label="Close and lock">✕</button>
+      </div>
+      <div class="dev-out" id="devOut" aria-live="polite"></div>
+      <form class="dev-bar" id="devForm" autocomplete="off">
+        <span class="dev-prompt">studypro $</span>
+        <input id="devInput" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="/help · stats · pyq article 21 · ya seedha task…" />
+        <button type="submit" class="dev-send" aria-label="Run">⏎</button>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 </div>
 
